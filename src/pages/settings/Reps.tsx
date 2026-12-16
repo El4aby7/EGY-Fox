@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { callFunction, supabase } from '../../lib/supabase'
 import type { Profile } from '../../lib/types'
+import { isOnlineNow, useNow } from '../../lib/presence'
 import { useAuth } from '../../auth/AuthProvider'
 import { useI18n } from '../../i18n/I18nProvider'
 import { Badge, Button, Card, ErrorText, Input, PageTitle, Spinner, Toggle } from '../../components/ui'
@@ -8,6 +9,7 @@ import { Badge, Button, Card, ErrorText, Input, PageTitle, Spinner, Toggle } fro
 export default function Reps() {
   const { t } = useI18n()
   const { profile: me } = useAuth()
+  const now = useNow()
   const [people, setPeople] = useState<Profile[] | null>(null)
   const [showForm, setShowForm] = useState(false)
   const [error, setError] = useState('')
@@ -107,7 +109,7 @@ export default function Reps() {
                       <div className="flex flex-wrap gap-1">
                         <Badge tone={p.role === 'owner' ? 'gold' : 'neutral'}>{t(p.role)}</Badge>
                         <Badge tone={p.is_active ? 'ok' : 'danger'}>{p.is_active ? t('active') : t('inactive')}</Badge>
-                        {p.is_active && <Badge tone={p.is_online ? 'ok' : 'neutral'}>{p.is_online ? t('online') : t('offline')}</Badge>}
+                        {p.is_active && <Badge tone={isOnlineNow(p, now) ? 'ok' : 'neutral'}>{isOnlineNow(p, now) ? t('online') : t('offline')}</Badge>}
                       </div>
                     </td>
                     <td className="block md:table-cell md:px-4 md:py-3">

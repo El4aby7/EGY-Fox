@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import type { Profile } from '../lib/types'
+import { isOnlineNow, useNow } from '../lib/presence'
 import { useI18n } from '../i18n/I18nProvider'
 import { Badge, Card, PageTitle } from '../components/ui'
 
@@ -43,8 +44,9 @@ export default function Overview() {
     }
   }, [])
 
+  const now = useNow()
   const active = reps.filter((r) => r.is_active)
-  const online = active.filter((r) => r.is_online)
+  const online = active.filter((r) => isOnlineNow(r, now))
 
   const stats = [
     { label: t('activeReps'), value: active.length },
@@ -71,7 +73,7 @@ export default function Overview() {
         {active.map((r) => (
           <div key={r.id} className="flex items-center justify-between px-5 py-3">
             <span className="font-medium">{r.full_name || r.email}</span>
-            <Badge tone={r.is_online ? 'ok' : 'neutral'}>{r.is_online ? t('online') : t('offline')}</Badge>
+            <Badge tone={isOnlineNow(r, now) ? 'ok' : 'neutral'}>{isOnlineNow(r, now) ? t('online') : t('offline')}</Badge>
           </div>
         ))}
       </Card>
