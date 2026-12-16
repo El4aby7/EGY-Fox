@@ -1,0 +1,48 @@
+@import 'tailwindcss';
+
+/* EG-FOX brand: charcoal wordmark + antique-gold acanthus scroll on warm white. */
+@theme {
+  --color-ink: #2f3237;
+  --color-ink-soft: #5b5f66;
+  --color-gold: #b08d57;
+  --color-gold-dark: #8c6d3f;
+  --color-gold-light: #efe4d0;
+  --color-cream: #faf7f1;
+  --color-line: #e8e1d4;
+  --color-danger: #b4372c;
+  --color-ok: #2e7d5b;
+  --color-surface: #ffffff;
+
+  --font-sans: 'Cairo', system-ui, sans-serif;
+  --font-display: 'Playfair Display', 'Cairo', serif;
+}
+
+/* Dark mode: same brand, charcoal background with warm light text and brighter gold. */
+html.dark {
+  color-scheme: dark;
+  --color-ink: #ece6da;
+  --color-ink-soft: #a9a398;
+  --color-gold: #c4a06a;
+  --color-gold-dark: #d9b97f;
+  --color-gold-light: #3a3122;
+  --color-cream: #17181b;
+  --color-line: #34363c;
+  --color-danger: #e0675b;
+  --color-ok: #4fb488;
+  --color-surface: #222428;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-cream text-ink font-sans antialiased;
+}
+
+/* Thin gold rule used under headings, echoing the logo's scroll. */
+.gold-rule {
+  @apply h-px w-16 bg-gradient-to-l from-transparent via-gold to-transparent;
+}
