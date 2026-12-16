@@ -104,6 +104,7 @@ export default function Inbox() {
     supabase
       .from('profiles')
       .select('*')
+      .eq('role', 'rep') // only reps take chats; owners never appear in rep filters/reassign
       .eq('is_active', true)
       .order('full_name')
       .then(({ data }) => setPeople((data as Profile[]) ?? []))
@@ -127,7 +128,7 @@ export default function Inbox() {
   if (!profile) return null
 
   return (
-    <div className="-m-5 flex h-[calc(100%+2.5rem)] md:-m-8 md:h-[calc(100%+4rem)]">
+    <div className="-m-4 flex h-[calc(100%+2rem)] md:-m-8 md:h-[calc(100%+4rem)]">
       {/* Chat list */}
       <section className={`${selected ? 'hidden md:flex' : 'flex'} w-full flex-col border-line bg-surface md:w-80 md:border-e lg:w-96`}>
         <div className="space-y-2 border-b border-line p-3">

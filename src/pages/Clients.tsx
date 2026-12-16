@@ -107,8 +107,8 @@ export default function Clients() {
           ) : visible.length === 0 ? (
             <p className="p-8 text-center text-sm text-ink-soft">{t('noClients')}</p>
           ) : (
-            <table className="w-full whitespace-nowrap text-sm">
-              <thead className="bg-cream text-ink-soft">
+            <table className="block w-full text-sm md:table md:whitespace-nowrap">
+              <thead className="hidden bg-cream text-ink-soft md:table-header-group">
                 <tr className="text-start">
                   <th className="px-4 py-2 text-start font-medium">{t('clientName')}</th>
                   <th className="px-4 py-2 text-start font-medium">{t('platform')}</th>
@@ -119,23 +119,23 @@ export default function Clients() {
                   <th className="px-4 py-2 text-start font-medium">{t('createdAt')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line">
+              <tbody className="block divide-y divide-line md:table-row-group">
                 {visible.map((c) => (
                   <tr
                     key={c.id}
                     onClick={() => setOpenId(c.id)}
-                    className={`cursor-pointer transition hover:bg-cream ${c.id === openId ? 'bg-gold-light' : ''}`}
+                    className={`flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-3 transition hover:bg-cream md:table-row md:p-0 ${c.id === openId ? 'bg-gold-light' : ''}`}
                   >
-                    <td className="px-4 py-2.5 font-semibold">
+                    <td className="w-full font-semibold md:w-auto md:px-4 md:py-2.5">
                       {c.name || c.external_id}
                       {c.duplicate_status === 'pending' && <span className="ms-2 text-danger" title={t('possibleDuplicate')}>⚠</span>}
                     </td>
-                    <td className="px-4 py-2.5"><PlatformTag platform={c.platform} /></td>
-                    <td className="px-4 py-2.5"><CategoryChip category={categories.find((x) => x.id === c.category_id)} /></td>
-                    <td className="hidden px-4 py-2.5 md:table-cell" dir="ltr">{c.phone}</td>
-                    <td className="hidden px-4 py-2.5 lg:table-cell">{c.city}</td>
-                    {isOwner && <td className="hidden px-4 py-2.5 text-ink-soft lg:table-cell">{repName(c.rep_id)}</td>}
-                    <td className="px-4 py-2.5 text-ink-soft">{date(c.created_at)}</td>
+                    <td className="md:px-4 md:py-2.5"><PlatformTag platform={c.platform} /></td>
+                    <td className="md:px-4 md:py-2.5"><CategoryChip category={categories.find((x) => x.id === c.category_id)} /></td>
+                    <td className="md:table-cell md:px-4 md:py-2.5" dir="ltr">{c.phone}</td>
+                    <td className="hidden md:px-4 md:py-2.5 lg:table-cell">{c.city}</td>
+                    {isOwner && <td className="text-ink-soft md:hidden md:px-4 md:py-2.5 lg:table-cell">{repName(c.rep_id)}</td>}
+                    <td className="text-ink-soft md:px-4 md:py-2.5">{date(c.created_at)}</td>
                   </tr>
                 ))}
               </tbody>

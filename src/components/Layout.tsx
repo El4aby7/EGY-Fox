@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { useI18n } from '../i18n/I18nProvider'
@@ -38,26 +39,37 @@ function Icon({ d }: { d: string }) {
 export default function Layout() {
   const { profile, isOwner, signOut, setOnline } = useAuth()
   const { t, toggleLang } = useI18n()
+  const [menuOpen, setMenuOpen] = useState(false)
   if (!profile) return null
 
   return (
     <div className="flex h-full flex-col md:flex-row">
       <aside className="flex shrink-0 flex-col border-line bg-surface md:w-64 md:border-e">
-        <div className="flex items-center gap-3 border-b border-line px-5 py-4">
-          <img src="./logo.jpg" alt="EG-FOX" className="h-12 w-12 rounded-lg object-contain" />
-          <div>
-            <div className="font-display text-lg font-semibold leading-tight">{t('appName')}</div>
-            <div className="text-xs text-ink-soft">{t('tagline')}</div>
+        <div className="flex items-center gap-3 border-b border-line px-4 py-2.5 md:px-5 md:py-4">
+          <img src="./logo.jpg" alt="EG-FOX" className="h-9 w-9 rounded-lg object-contain md:h-12 md:w-12" />
+          <div className="min-w-0 flex-1">
+            <div className="font-display text-base font-semibold leading-tight md:text-lg">{t('appName')}</div>
+            <div className="hidden text-xs text-ink-soft md:block">{t('tagline')}</div>
           </div>
+          {/* Phone: the menu folds behind this button so every page is one tap away */}
+          <button
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-label={t('menu')}
+            aria-expanded={menuOpen}
+            className="rounded-lg p-2 text-ink-soft hover:bg-cream hover:text-ink md:hidden"
+          >
+            <Icon d={menuOpen ? 'M6 6l12 12M18 6 6 18' : 'M4 7h16M4 12h16M4 17h16'} />
+          </button>
         </div>
 
-        <nav className="flex gap-1 overflow-x-auto p-3 md:flex-1 md:flex-col">
+        <nav className={`${menuOpen ? 'flex' : 'hidden'} flex-col gap-1 border-b border-line p-3 md:flex md:flex-1 md:border-b-0`}>
           {nav
             .filter((n) => !n.ownerOnly || isOwner)
             .map((n) => (
               <NavLink
                 key={n.to}
                 to={n.to}
+                onClick={() => setMenuOpen(false)}
                 className={({ isActive }) =>
                   `flex items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                     isActive ? 'bg-gold-light text-gold-dark' : 'text-ink-soft hover:bg-cream hover:text-ink'
@@ -86,20 +98,25 @@ export default function Layout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-3 border-b border-line bg-surface/70 px-5 py-3 backdrop-blur">
-          <div className="flex items-center gap-3" title={t('availabilityHint')}>
-            <Toggle checked={profile.is_online} onChange={setOnline} label={t('available')} />
-            <span className={`text-sm font-semibold ${profile.is_online ? 'text-ok' : 'text-ink-soft'}`}>
-              {profile.is_online ? t('available') : t('away')}
-            </span>
-          </div>
+        <header className="flex items-center justify-between gap-3 border-b border-line bg-surface/70 px-4 py-2 backdrop-blur md:px-5 md:py-3">
+          {isOwner ? (
+            <div className="truncate text-sm font-semibold md:invisible">{profile.full_name || profile.email}</div>
+          ) : (
+            // Availability only matters for reps: owners never receive chats
+            <div className="flex items-center gap-3" title={t('availabilityHint')}>
+              <Toggle checked={profile.is_online} onChange={setOnline} label={t('available')} />
+              <span className={`text-sm font-semibold ${profile.is_online ? 'text-ok' : 'text-ink-soft'}`}>
+                {profile.is_online ? t('available') : t('away')}
+              </span>
+            </div>
+          )}
           <div className="flex items-center gap-3">
             <ThemeToggle />
             <button onClick={toggleLang} className="text-xs font-semibold text-gold-dark md:hidden">{t('language')}</button>
             <button onClick={signOut} className="text-xs font-semibold text-ink-soft md:hidden">{t('signOut')}</button>
           </div>
         </header>
-        <main className="flex-1 overflow-y-auto p-5 md:p-8">
+        <main className="flex-1 overflow-y-auto p-4 md:p-8">
           <Outlet />
         </main>
       </div>

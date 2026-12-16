@@ -82,8 +82,8 @@ export default function Reps() {
         <Spinner />
       ) : (
         <Card className="overflow-x-auto p-0">
-          <table className="w-full text-sm">
-            <thead className="bg-cream text-ink-soft">
+          <table className="block w-full text-sm md:table">
+            <thead className="hidden bg-cream text-ink-soft md:table-header-group">
               <tr className="text-start">
                 <th className="px-4 py-3 text-start font-medium">{t('fullName')}</th>
                 <th className="px-4 py-3 text-start font-medium">{t('status')}</th>
@@ -91,38 +91,41 @@ export default function Reps() {
                 <th className="px-4 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="block divide-y divide-line md:table-row-group">
               {people.map((p) => {
                 const isMe = p.id === me?.id
                 const busy = busyId === p.id
                 return (
-                  <tr key={p.id} className={p.is_active ? '' : 'opacity-60'}>
-                    <td className="px-4 py-3">
+                  <tr key={p.id} className={`flex flex-col gap-3 p-4 md:table-row md:p-0 ${p.is_active ? '' : 'opacity-60'}`}>
+                    <td className="block md:table-cell md:px-4 md:py-3">
                       <div className="font-semibold">
                         {p.full_name || '—'} {isMe && <span className="text-xs text-ink-soft">({t('you')})</span>}
                       </div>
                       <div className="text-xs text-ink-soft" dir="ltr">{p.email}</div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="block md:table-cell md:px-4 md:py-3">
                       <div className="flex flex-wrap gap-1">
                         <Badge tone={p.role === 'owner' ? 'gold' : 'neutral'}>{t(p.role)}</Badge>
                         <Badge tone={p.is_active ? 'ok' : 'danger'}>{p.is_active ? t('active') : t('inactive')}</Badge>
                         {p.is_active && <Badge tone={p.is_online ? 'ok' : 'neutral'}>{p.is_online ? t('online') : t('offline')}</Badge>}
                       </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="block md:table-cell md:px-4 md:py-3">
                       {p.role === 'rep' && (
+                        <div className="flex items-center gap-3">
                         <Toggle
                           checked={p.receive_when_active}
                           disabled={busy || !p.is_active}
                           onChange={(v) => void setReceive(p, v)}
                           label={t('receiveWhenActive')}
                         />
+                        <span className="text-sm text-ink-soft md:hidden">{t('receiveWhenActive')}</span>
+                        </div>
                       )}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="block md:table-cell md:px-4 md:py-3">
                       {p.role === 'rep' && (
-                        <div className="flex justify-end gap-2">
+                        <div className="flex flex-wrap gap-2 md:justify-end">
                           <Button variant="ghost" disabled={busy} onClick={() => changePassword(p)}>
                             {t('resetPassword')}
                           </Button>

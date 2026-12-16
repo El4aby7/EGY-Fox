@@ -5,6 +5,7 @@ const ar = {
   // auth
   signIn: 'تسجيل الدخول',
   signOut: 'تسجيل الخروج',
+  menu: 'القائمة',
   email: 'البريد الإلكتروني',
   password: 'كلمة المرور',
   signingIn: 'جارٍ الدخول…',
@@ -177,6 +178,7 @@ const en: Strings = {
   tagline: 'Clients & conversations',
   signIn: 'Sign in',
   signOut: 'Sign out',
+  menu: 'Menu',
   email: 'Email',
   password: 'Password',
   signingIn: 'Signing in…',
