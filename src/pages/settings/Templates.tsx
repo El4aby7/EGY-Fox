@@ -7,7 +7,7 @@ import { Badge, Button, Card, ErrorText, Input, PageTitle, Toggle } from '../../
 type Draft = Pick<WhatsAppTemplate, 'name' | 'language' | 'body' | 'is_approved'>
 const empty: Draft = { name: '', language: 'ar', body: '', is_approved: false }
 
-// Owner registers the WhatsApp templates Meta approved (step 5 will sync them automatically).
+// Owner registers the WhatsApp templates Meta approved.
 export default function Templates() {
   const { t } = useI18n()
   const [rows, setRows] = useState<WhatsAppTemplate[]>([])

@@ -152,7 +152,7 @@ const ar = {
   templateBody: 'نص القالب ({{1}} = اسم العميل)',
   approved: 'معتمد من Meta',
   addTemplate: 'إضافة قالب',
-  templatesHint: 'القوالب تُعتمد من Meta Business Manager. سجّلها هنا بنفس الاسم، وفعّل "معتمد" بعد الموافقة. الربط التلقائي في المرحلة الخامسة.',
+  templatesHint: 'القوالب تُعتمد من Meta Business Manager. سجّلها هنا بنفس الاسم، وفعّل "معتمد" بعد الموافقة.',
   noTemplates: 'لا توجد قوالب',
   // account
   myAccount: 'حسابي',
@@ -317,7 +317,7 @@ const en: Strings = {
   templateBody: 'Template text ({{1}} = client name)',
   approved: 'Approved by Meta',
   addTemplate: 'Add template',
-  templatesHint: 'Templates are approved in Meta Business Manager. Register them here with the same name and tick "Approved" once accepted. Automatic sync comes in step 5.',
+  templatesHint: 'Templates are approved in Meta Business Manager. Register them here with the same name and tick "Approved" once accepted.',
   noTemplates: 'No templates',
   // account
   myAccount: 'My account',

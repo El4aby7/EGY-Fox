@@ -9,3 +9,6 @@ supabase/.temp
 
 # Personal Claude Code permissions
 .claude/settings.local.json
+
+# QA reports
+.gstack/
