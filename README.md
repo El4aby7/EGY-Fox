@@ -38,6 +38,7 @@ Assignment rules (`supabase/migrations/0004_inbox.sql`): returning client → pr
 4. ✅ **Mass messaging:** select chats → one message; inside 24h = sent, WhatsApp outside 24h = approved template or skipped, other platforms outside 24h = skipped; per-recipient report (`send_broadcast`, `broadcasts`, `broadcast_recipients`). Owner registers WhatsApp templates (Settings → WhatsApp templates).
 5. ✅ **Platforms (code side):** `meta-webhook` (Messenger, Instagram, WhatsApp; signature-checked, deduped, WhatsApp delivery statuses), `deliver-messages` (sends queued replies/mass messages, no double sends, retry on failure), `tiktok-webhook` (signature-checked, logs events; TikTok DM API needs partner access). Going live needs the Meta/TikTok apps + secrets: see [docs/PLATFORM_SETUP.md](docs/PLATFORM_SETUP.md).
 6. ✅ **Comments:** Facebook Page (`feed`) and Instagram (`comments`) comments on posts and ads arrive as 💬 leads in the same inbox (assigned like chats, own replies ignored). Reps reply publicly or privately (Meta: one private reply per comment, within 7 days); the private reply links the person's DMs to the same client (`reply_comment`, `ingest_comment_service`, `link_dm_identity`). Owner simulator can create test comments. TikTok comment leads + public replies are ready in the CRM; fetching/sending them is connected once TikTok API for Business access is granted.
+7. ✅ **Lists & checks (`0010`):** categories have an Arabic name (`name_ar`) next to the English `name`, each language shows its own; "Interested in" options live in `interests` (Settings → Interests, open to everyone: reps add and edit/delete their own, owner manages all; deleting removes it from clients); WhatsApp chats past 24h can send an approved template from inside the chat (`send_template`); client phones are normalized to `+20…` and checked (`clients_phone_format`); new/changed rep emails must be well formed and their domain must have MX records (`admin-users`).
 
 ## Structure
 
@@ -47,7 +48,7 @@ Assignment rules (`supabase/migrations/0004_inbox.sql`): returning client → pr
 | `src/auth/AuthProvider.tsx` | Session, profile, presence heartbeat |
 | `src/i18n/strings.ts` | All UI text, AR + EN (type-checked to match) |
 | `src/components/` | `Layout` (sidebar, availability toggle), `ui` primitives |
-| `src/pages/` | `Login`, `Overview`, `settings/Reps`, `settings/Categories`, placeholders |
+| `src/pages/` | `Login`, `Inbox`, `Clients`, `Overview`, `Account`, `settings/Reps`, `settings/Categories`, `settings/Interests`, `settings/Templates` |
 | `supabase/migrations/` | Schema + RLS, applied in order |
 | `supabase/functions/admin-users/` | Owner-only rep create / deactivate / password |
 | `.github/workflows/deploy.yml` | Build + deploy to Pages on push to `main` |
