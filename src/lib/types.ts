@@ -64,7 +64,14 @@ export interface Message {
   delivery: 'received' | 'pending' | 'sending' | 'sent' | 'delivered' | 'read' | 'failed'
   delivery_error: string | null
   created_at: string
+  kind: MessageKind
+  reply_to: string | null // a reply's comment
+  post_id: string | null // a comment's post / ad
+  post_url: string | null
 }
+
+// 'comment' = a comment on a Facebook / Instagram post or ad; replies to it are public or private.
+export type MessageKind = 'message' | 'comment' | 'public_reply' | 'private_reply'
 
 export type CustomerType = 'individual' | 'contractor' | 'designer' | 'shop' | 'other'
 export const CUSTOMER_TYPES: CustomerType[] = ['individual', 'contractor', 'designer', 'shop', 'other']

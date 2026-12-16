@@ -10,7 +10,7 @@ Dashboard → Edge Functions → **Secrets** — <https://supabase.com/dashboard
 |---|---|---|
 | `META_APP_SECRET` | Proves webhooks really come from Meta | Meta app → App settings → Basic → App secret |
 | `META_VERIFY_TOKEN` | Already set (Claude gave you the value) | You paste it into Meta's webhook form |
-| `FB_PAGE_ACCESS_TOKEN` | Lets the CRM read names + reply on Messenger (and Instagram) | System-user token (step 1.4) |
+| `FB_PAGE_ACCESS_TOKEN` | Lets the CRM read names, reply on Messenger (and Instagram) and answer comments | System-user token (step 1.4) |
 | `IG_ACCESS_TOKEN` | Optional, only if Instagram uses a different token | — |
 | `WA_ACCESS_TOKEN` | WhatsApp Cloud API token | Same system-user token, with WhatsApp permissions |
 | `WA_PHONE_NUMBER_ID` | Which WhatsApp number sends | WhatsApp → API setup → Phone number ID |
@@ -18,7 +18,7 @@ Dashboard → Edge Functions → **Secrets** — <https://supabase.com/dashboard
 
 Webhook addresses (Callback URLs):
 
-- Meta (Messenger, Instagram, WhatsApp): `https://euwpissjpmtcqipiokng.supabase.co/functions/v1/meta-webhook`
+- Meta (Messenger, Instagram, WhatsApp, Page + Instagram comments): `https://euwpissjpmtcqipiokng.supabase.co/functions/v1/meta-webhook`
 - TikTok: `https://euwpissjpmtcqipiokng.supabase.co/functions/v1/tiktok-webhook`
 
 ---
@@ -34,12 +34,16 @@ Facebook Page, the Instagram account and the WhatsApp number. The Instagram acco
 3. **App secret** — App settings → Basic → *App secret* → Show → copy into the Supabase secret `META_APP_SECRET`.
 4. **Long-lived token** — business.facebook.com → Settings → Users → **System users** → add an *Admin* system user →
    *Assign assets*: the Page, the Instagram account, the WhatsApp account, the app → **Generate token** for the app with:
-   `pages_messaging`, `pages_manage_metadata`, `pages_read_engagement`, `instagram_basic`, `instagram_manage_messages`,
+   `pages_messaging`, `pages_manage_metadata`, `pages_read_engagement`, `pages_read_user_content`, `pages_manage_engagement`,
+   `instagram_basic`, `instagram_manage_messages`, `instagram_manage_comments`,
    `whatsapp_business_messaging`, `whatsapp_business_management` → no expiry.
+   (The three comment permissions — `pages_read_user_content`, `pages_manage_engagement`, `instagram_manage_comments` —
+   let the CRM receive comments on posts and ads, see who wrote them, and reply.)
    Put the **Page** token in `FB_PAGE_ACCESS_TOKEN` (Messenger setup can also generate a Page token) and the system-user token in `WA_ACCESS_TOKEN`.
 5. **Webhooks** (do this for each product: Messenger, Instagram, WhatsApp):
    - Callback URL: the Meta address above. Verify token: the `META_VERIFY_TOKEN` value. → *Verify and save*.
-   - Subscribe to the field **`messages`** (Messenger: also subscribe the **Page** to the app; Instagram: `messages`; WhatsApp: `messages`).
+   - Subscribe to the fields: Messenger/Page → **`messages`** and **`feed`** (comments; also subscribe the **Page** to the app);
+     Instagram → **`messages`** and **`comments`**; WhatsApp → **`messages`**.
 6. **WhatsApp number** — WhatsApp → API setup: add EGY Fox's number (it can't stay on the WhatsApp app at the same time),
    copy **Phone number ID** into `WA_PHONE_NUMBER_ID`.
 7. **WhatsApp templates** — WhatsApp Manager → Message templates → create them (Marketing / Utility). When Meta approves one,
@@ -51,9 +55,12 @@ Facebook Page, the Instagram account and the WhatsApp number. The Instagram acco
 
 ### Test it
 
-Send a message to the Page, the Instagram account and the WhatsApp number from a tester account. Each should appear
+Send a message to the Page, the Instagram account and the WhatsApp number from a tester account, and comment on a
+Page post and an Instagram post. Each should appear
 in the CRM inbox within seconds, assigned to an available rep. Reply from the CRM: the message shows *✓ Sent*, and on
 WhatsApp moves to *✓✓ Delivered* / *✓✓ Read*. A failed send shows *⚠ Failed* with the reason (hover) and a *Retry* button.
+A comment shows as *💬 Comment on a post* with *Reply publicly* (posted under the comment) and *Reply privately*
+(one DM to the commenter; if they answer, it continues as a normal chat in the same thread).
 The owner can also check raw events in the `webhook_events` table (Supabase → Table editor).
 
 ## 2. TikTok
@@ -68,5 +75,7 @@ TikTok's direct-message API is **not open to everyone**: it's available to appro
 ## Rules the CRM already enforces
 
 - Replies only within **24 hours** of the client's last message (Meta policy; applied to TikTok too until its exact limit is confirmed).
+- Comments: public replies any time; a **private reply only once per comment, within 7 days** (Meta policy).
+  A comment alone doesn't open the 24-hour DM window — the commenter's reply to the private message does.
 - WhatsApp outside 24 hours: only an **approved template**. Mass messages skip anyone who doesn't qualify and report why.
 - Webhooks without a valid platform signature are refused; with no secret set they refuse everything.

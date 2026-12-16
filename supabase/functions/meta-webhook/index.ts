@@ -1,9 +1,10 @@
-// meta-webhook — receives Facebook Messenger, Instagram DM and WhatsApp Cloud API events.
+// meta-webhook — receives Facebook Messenger, Instagram DM, Page/Instagram comment and WhatsApp Cloud API events.
 //
 // GET  : Meta's subscription check (hub.verify_token must equal META_VERIFY_TOKEN).
 // POST : events, accepted only with a valid X-Hub-Signature-256 (HMAC of the raw body with
 //        META_APP_SECRET). Without META_APP_SECRET every POST is refused (fail closed).
 // Incoming messages go through ingest_inbound_service() → same assignment rules as everything else.
+// Comments (Page "feed" field, Instagram "comments" field; ads included) go through ingest_comment_service().
 // WhatsApp delivery statuses (sent/delivered/read/failed) update the outgoing message.
 import { GRAPH, adminClient, attachmentLabel, hmacSha256Hex, json, safeEqual } from '../_shared/util.ts'
 
@@ -67,6 +68,21 @@ async function handle(db: Db, payload: Any) {
         const name = await nameIfNew(db, platform, senderId)
         await ingest(db, platform, senderId, name, body, m.mid)
       }
+      for (const change of entry.changes ?? []) {
+        const c = platform === 'facebook' ? pageComment(entry, change) : igComment(entry, change)
+        if (!c) continue
+        if (platform === 'instagram' && c.postId && !c.postUrl) c.postUrl = await igPermalink(c.postId)
+        const { error } = await db.rpc('ingest_comment_service', {
+          p_platform: platform,
+          p_external_id: c.from,
+          p_name: c.name,
+          p_body: c.body,
+          p_comment_id: c.commentId,
+          p_post_id: c.postId,
+          p_post_url: c.postUrl,
+        })
+        if (error) throw error
+      }
     }
     return
   }
@@ -125,5 +141,51 @@ async function nameIfNew(db: Db, platform: 'facebook' | 'instagram', id: string)
     return platform === 'facebook' ? [p.first_name, p.last_name].filter(Boolean).join(' ') : p.name || p.username || ''
   } catch {
     return ''
+  }
+}
+
+type Comment = { from: string; name: string; body: string; commentId: string; postId: string | null; postUrl: string | null }
+
+// Facebook Page "feed" change: only new comments by other people (not the Page's own replies).
+function pageComment(entry: Any, change: Any): Comment | null {
+  const v = change.value ?? {}
+  if (change.field !== 'feed' || v.item !== 'comment' || v.verb !== 'add' || !v.comment_id) return null
+  if (v.from?.id && String(v.from.id) === String(entry.id)) return null
+  const postId = v.post_id ? String(v.post_id) : null
+  return {
+    // Without user details (permission not granted yet) each comment still arrives, as its own lead.
+    from: v.from?.id ? String(v.from.id) : `comment-${v.comment_id}`,
+    name: v.from?.name ?? '',
+    body: v.message || attachmentLabel(v.photo ? 'image' : v.video ? 'video' : 'file'),
+    commentId: String(v.comment_id),
+    postId,
+    postUrl: v.post?.permalink_url ?? (postId ? `https://www.facebook.com/${postId}` : null),
+  }
+}
+
+// Instagram "comments" change: new comments by other accounts (not our own replies).
+function igComment(entry: Any, change: Any): Comment | null {
+  const v = change.value ?? {}
+  if (change.field !== 'comments' || !v.id || !v.from?.id) return null
+  if (String(v.from.id) === String(entry.id)) return null
+  return {
+    from: String(v.from.id),
+    name: v.from.username ?? '',
+    body: v.text || attachmentLabel('image'),
+    commentId: String(v.id),
+    postId: v.media?.id ? String(v.media.id) : null,
+    postUrl: null,
+  }
+}
+
+async function igPermalink(mediaId: string): Promise<string | null> {
+  const token = Deno.env.get('IG_ACCESS_TOKEN') ?? Deno.env.get('FB_PAGE_ACCESS_TOKEN')
+  if (!token) return null
+  try {
+    const res = await fetch(`${GRAPH}/${encodeURIComponent(mediaId)}?fields=permalink&access_token=${encodeURIComponent(token)}`)
+    if (!res.ok) return null
+    return (await res.json()).permalink ?? null
+  } catch {
+    return null
   }
 }

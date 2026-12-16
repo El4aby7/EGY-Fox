@@ -280,6 +280,9 @@ function Thread({ conv, people, categories, onBack, onChanged }: { conv: Convers
   const [draft, setDraft] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  // Answering a comment: the composer sends a public or private reply to it instead of a DM.
+  const [replyTo, setReplyTo] = useState<{ id: string; private: boolean; body: string } | null>(null)
+  const draftBox = useRef<HTMLTextAreaElement>(null)
   const bottom = useRef<HTMLDivElement>(null)
   const isMine = conv.assigned_rep_id === profile?.id
 
@@ -322,16 +325,35 @@ function Thread({ conv, people, categories, onBack, onChanged }: { conv: Convers
   const lastIn = conv.last_inbound_at ? new Date(conv.last_inbound_at).getTime() : 0
   const msLeft = lastIn + WINDOW_MS - Date.now()
   const windowOpen = msLeft > 0
+  const hasComments = !!messages?.some((m) => m.kind === 'comment')
+  const privateSent = (commentId: string) =>
+    !!messages?.some((m) => m.reply_to === commentId && m.kind === 'private_reply' && m.delivery !== 'failed')
+  const privateExpired = (m: Message) => Date.now() - new Date(m.created_at).getTime() > 7 * 24 * 3_600_000
+
+  const startReply = (m: Message, isPrivate: boolean) => {
+    setReplyTo({ id: m.id, private: isPrivate, body: m.body })
+    setError('')
+    setTimeout(() => draftBox.current?.focus(), 0)
+  }
+
+  const replyErrors: Record<string, StringKey> = {
+    outside_24h_window: 'windowClosed',
+    private_reply_used: 'privateReplyUsed',
+    private_reply_expired: 'privateReplyExpired',
+  }
 
   const send = async (e: FormEvent) => {
     e.preventDefault()
     if (!draft.trim()) return
     setBusy(true)
     setError('')
-    const { error } = await supabase.rpc('send_message', { p_conv: conv.id, p_body: draft })
+    const { error } = replyTo
+      ? await supabase.rpc('reply_comment', { p_comment: replyTo.id, p_body: draft, p_private: replyTo.private })
+      : await supabase.rpc('send_message', { p_conv: conv.id, p_body: draft })
     setBusy(false)
-    if (error) return setError(error.message === 'outside_24h_window' ? t('windowClosed') : t('errorGeneric'))
+    if (error) return setError(t(replyErrors[error.message] ?? 'errorGeneric'))
     setDraft('')
+    setReplyTo(null)
     kickDelivery()
     // Realtime appends the message; reload as a fallback if the socket is slow.
     const { data } = await supabase.from('messages').select('*').eq('conversation_id', conv.id).order('created_at')
@@ -405,6 +427,21 @@ function Thread({ conv, people, categories, onBack, onChanged }: { conv: Convers
                 m.direction === 'out' ? 'bg-ink text-cream' : 'border border-line bg-surface'
               }`}
             >
+              {m.kind === 'comment' && (
+                <div className="mb-1 flex flex-wrap items-center gap-x-2 text-[11px] font-semibold text-gold-dark">
+                  <span>💬 {t('commentOnPost')}</span>
+                  {m.post_url && (
+                    <a href={m.post_url} target="_blank" rel="noreferrer" className="underline">
+                      {t('viewPost')}
+                    </a>
+                  )}
+                </div>
+              )}
+              {(m.kind === 'public_reply' || m.kind === 'private_reply') && (
+                <div className="mb-1 text-[11px] font-semibold text-cream/70">
+                  ↩ {t(m.kind === 'public_reply' ? 'publicReplyLabel' : 'privateReplyLabel')}
+                </div>
+              )}
               <div className="whitespace-pre-wrap break-words">{m.body}</div>
               <div className={`mt-1 text-[11px] ${m.direction === 'out' ? 'text-cream/70' : 'text-ink-soft'}`}>
                 {fmt(m.created_at)}
@@ -423,6 +460,21 @@ function Thread({ conv, people, categories, onBack, onChanged }: { conv: Convers
                   </button>
                 )}
               </div>
+              {m.kind === 'comment' && (
+                <div className="mt-2 flex flex-wrap gap-2 border-t border-line pt-2">
+                  <button onClick={() => startReply(m, false)} className="rounded-md bg-cream px-2 py-1 text-xs font-semibold hover:bg-gold-light">
+                    {t('replyPublic')}
+                  </button>
+                  <button
+                    onClick={() => startReply(m, true)}
+                    disabled={privateSent(m.id) || privateExpired(m)}
+                    title={privateSent(m.id) ? t('privateReplyUsed') : privateExpired(m) ? t('privateReplyExpired') : undefined}
+                    className="rounded-md bg-cream px-2 py-1 text-xs font-semibold hover:bg-gold-light disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {t('replyPrivate')}
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         ))}
@@ -430,9 +482,19 @@ function Thread({ conv, people, categories, onBack, onChanged }: { conv: Convers
       </div>
 
       <footer className="border-t border-line bg-surface p-3">
-        {windowOpen ? (
+        {replyTo && (
+          <div className="mb-2 flex items-start gap-2 rounded-lg bg-gold-light px-3 py-2 text-xs">
+            <div className="min-w-0 flex-1">
+              <div className="font-semibold">{t(replyTo.private ? 'replyingPrivate' : 'replyingPublic')}</div>
+              <div className="truncate text-ink-soft">💬 {replyTo.body}</div>
+            </div>
+            <button type="button" onClick={() => setReplyTo(null)} className="text-ink-soft hover:text-ink" aria-label={t('cancel')}>✕</button>
+          </div>
+        )}
+        {windowOpen || replyTo ? (
           <form onSubmit={send} className="flex items-end gap-2">
             <textarea
+              ref={draftBox}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
@@ -448,11 +510,11 @@ function Thread({ conv, people, categories, onBack, onChanged }: { conv: Convers
             <Button type="submit" disabled={busy || !draft.trim()}>{t('send')}</Button>
           </form>
         ) : (
-          <p className="rounded-lg bg-cream px-3 py-2 text-sm text-ink-soft">{t('windowClosed')}</p>
+          <p className="rounded-lg bg-cream px-3 py-2 text-sm text-ink-soft">{t(hasComments && !conv.last_inbound_at ? 'commentOnlyHint' : 'windowClosed')}</p>
         )}
         <div className="mt-1 flex justify-between text-xs text-ink-soft">
           <ErrorText>{error}</ErrorText>
-          {windowOpen && (
+          {windowOpen && !replyTo && (
             <span>
               {t('windowLeft')}: {Math.ceil(msLeft / 3_600_000)}
               {t('hoursShort')}
@@ -480,13 +542,15 @@ function SimulateDialog({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState('')
   const [senderId, setSenderId] = useState(() => `sim-${Math.random().toString(36).slice(2, 8)}`)
   const [body, setBody] = useState('')
+  const [asComment, setAsComment] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const canComment = platform === 'facebook' || platform === 'instagram'
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     setBusy(true)
-    const { error } = await supabase.rpc('simulate_inbound', {
+    const { error } = await supabase.rpc(asComment && canComment ? 'simulate_comment' : 'simulate_inbound', {
       p_platform: platform,
       p_external_id: senderId,
       p_name: name,
@@ -518,6 +582,12 @@ function SimulateDialog({ onClose }: { onClose: () => void }) {
               ))}
             </select>
           </label>
+          {canComment && (
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={asComment} onChange={(e) => setAsComment(e.target.checked)} className="accent-gold" />
+              💬 {t('asComment')}
+            </label>
+          )}
           <Input label={t('clientName')} value={name} onChange={(e) => setName(e.target.value)} />
           <Input label={t('senderId')} dir="ltr" required value={senderId} onChange={(e) => setSenderId(e.target.value)} />
           <label className="block text-sm">

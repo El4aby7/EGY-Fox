@@ -4,6 +4,7 @@
 // opens, so the queue keeps moving. Claims messages with claim_pending_messages() (no double sends),
 // then marks each sent / failed. A platform without credentials leaves its messages pending.
 //
+// Comment replies (public, or Meta's one private reply per comment) use the same page / Instagram token.
 // Secrets: WA_ACCESS_TOKEN + WA_PHONE_NUMBER_ID (WhatsApp Cloud API), FB_PAGE_ACCESS_TOKEN (Messenger),
 //          IG_ACCESS_TOKEN (Instagram; falls back to the page token). TikTok: not available yet.
 import { GRAPH, adminClient, cors, json } from '../_shared/util.ts'
@@ -17,8 +18,10 @@ type Claimed = {
   template_name: string | null
   template_language: string | null
   template_body: string | null
+  kind: 'message' | 'public_reply' | 'private_reply'
+  comment_id: string | null // platform id of the comment being answered
 }
-type Result = { status: 'sent' | 'failed' | 'pending'; id?: string; error?: string }
+type Result = { status: 'sent' | 'failed' | 'pending'; id?: string; error?: string; dmId?: string }
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
@@ -44,18 +47,27 @@ Deno.serve(async (req) => {
     }
     counts[r.status]++
     await db.rpc('mark_delivery', { p_id: m.id, p_status: r.status, p_platform_message_id: r.id ?? null, p_error: r.error ?? null })
+    // Private reply → Meta tells us the person's DM id; link it so their DMs join this chat.
+    if (r.dmId) await db.rpc('link_dm_identity', { p_message: m.id, p_dm_id: r.dmId })
   }
   return json(counts)
 })
 
+function pageToken(platform: string) {
+  return platform === 'instagram'
+    ? Deno.env.get('IG_ACCESS_TOKEN') ?? Deno.env.get('FB_PAGE_ACCESS_TOKEN')
+    : Deno.env.get('FB_PAGE_ACCESS_TOKEN')
+}
+
 async function send(m: Claimed): Promise<Result> {
+  if (m.kind === 'public_reply' || m.kind === 'private_reply') return sendCommentReply(m)
   switch (m.platform) {
     case 'whatsapp':
       return sendWhatsApp(m)
     case 'facebook':
-      return sendMessenger(m, Deno.env.get('FB_PAGE_ACCESS_TOKEN'))
+      return sendMessenger(m, pageToken('facebook'))
     case 'instagram':
-      return sendMessenger(m, Deno.env.get('IG_ACCESS_TOKEN') ?? Deno.env.get('FB_PAGE_ACCESS_TOKEN'))
+      return sendMessenger(m, pageToken('instagram'))
     default:
       return { status: 'pending' } // TikTok sending isn't connected yet
   }
@@ -100,4 +112,32 @@ async function sendMessenger(m: Claimed, token: string | undefined): Promise<Res
   const out = await res.json().catch(() => ({}))
   if (!res.ok) return { status: 'failed', error: out.error?.message ?? `HTTP ${res.status}` }
   return { status: 'sent', id: out.message_id }
+}
+
+// Replies to Facebook / Instagram comments.
+//   public  → posted under the comment (FB: /{comment}/comments, IG: /{comment}/replies)
+//   private → Meta's single private reply: a DM addressed by comment id (Send API)
+async function sendCommentReply(m: Claimed): Promise<Result> {
+  if (m.platform !== 'facebook' && m.platform !== 'instagram') return { status: 'failed', error: 'comments_not_supported' }
+  if (!m.comment_id) return { status: 'failed', error: 'comment_id_missing' }
+  if (m.comment_id.startsWith('sim-')) return { status: 'pending' } // simulator comment: nothing to send to
+  const token = pageToken(m.platform)
+  if (!token) return { status: 'pending' }
+
+  const res =
+    m.kind === 'public_reply'
+      ? await fetch(
+          `${GRAPH}/${encodeURIComponent(m.comment_id)}/${m.platform === 'facebook' ? 'comments' : 'replies'}?access_token=${encodeURIComponent(token)}`,
+          { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: m.body }) },
+        )
+      : await fetch(`${GRAPH}/me/messages?access_token=${encodeURIComponent(token)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ recipient: { comment_id: m.comment_id }, message: { text: m.body } }),
+        })
+  const out = await res.json().catch(() => ({}))
+  if (!res.ok) return { status: 'failed', error: out.error?.message ?? `HTTP ${res.status}` }
+  return m.kind === 'public_reply'
+    ? { status: 'sent', id: out.id }
+    : { status: 'sent', id: out.message_id, dmId: out.recipient_id ? String(out.recipient_id) : undefined }
 }
