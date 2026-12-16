@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EGY Fox CRM — Training Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* Colours match the CRM itself (src/index.css) */
+  html[data-theme="light"]{
+    --bg:#FAF7F1; --surface:#FFFFFF; --surface2:#F5F0E6;
+    --ink:#2F3237; --ink-soft:#5B5F66; --ink-faint:#8A8D93;
+    --line:#E8E1D4;
+    --gold:#B08D57; --gold-dark:#8C6D3F; --gold-tint:#EFE4D0;
+    --green:#2E7D5B; --green-tint:#E3F2EA;
+    --amber:#B9791A; --amber-tint:#FBEFD9;
+    --red:#B4372C; --red-tint:#F8E3E0;
+    --blue:#3B6FD8; --blue-tint:#E5EDFB;
+    --barbg:rgba(250,247,241,.93);
+    --shadow:0 18px 44px rgba(60,45,20,.10);
+  }
+  html[data-theme="dark"]{
+    --bg:#17181B; --surface:#222428; --surface2:#2A2C31;
+    --ink:#ECE6DA; --ink-soft:#A9A398; --ink-faint:#7D786F;
+    --line:#34363C;
+    --gold:#C4A06A; --gold-dark:#D9B97F; --gold-tint:#3A3122;
+    --green:#4FB488; --green-tint:#18302A;
+    --amber:#E0A339; --amber-tint:#33280F;
+    --red:#E0675B; --red-tint:#3A1F1C;
+    --blue:#7FA2F0; --blue-tint:#1E2840;
+    --barbg:rgba(23,24,27,.93);
+    --shadow:0 24px 60px rgba(0,0,0,.45);
+  }
+  :root{--disp:'Playfair Display','Cairo',serif; --body:'Cairo',system-ui,sans-serif; --r:16px;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:var(--body);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-thumb{background:var(--line);border-radius:10px;border:3px solid var(--bg);}
+  [dir="rtl"] .flip{transform:scaleX(-1);}
+
+  /* ===== COVER ===== */
+  .cover{min-height:100vh;display:grid;place-items:center;padding:80px 20px 40px;text-align:center;position:relative;overflow:hidden;}
+  .cover::before{content:'';position:absolute;top:-30%;left:50%;transform:translateX(-50%);width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,var(--gold-tint),transparent 65%);opacity:.7;pointer-events:none;}
+  .cover-in{position:relative;max-width:700px;width:100%;}
+  .cover .logo{font-family:var(--disp);font-size:54px;font-weight:700;letter-spacing:1px;line-height:1;color:var(--ink);}
+  .cover .logo span{color:var(--gold);}
+  .cover .sub{font-size:13px;letter-spacing:3px;color:var(--ink-faint);margin-top:10px;}
+  .cover .rule{height:3px;width:60px;background:var(--gold);margin:22px auto;border-radius:3px;}
+  .cover h1{font-family:var(--disp);font-size:36px;font-weight:700;margin-bottom:14px;}
+  .cover p{font-size:16px;color:var(--ink-soft);line-height:1.8;margin-bottom:10px;}
+  .cover .meta{font-size:13px;color:var(--ink-faint);margin-top:8px;}
+  .cta{display:inline-flex;align-items:center;gap:10px;background:var(--gold);color:#fff;font-weight:700;font-size:16px;padding:15px 32px;border-radius:13px;margin-top:26px;transition:.2s;box-shadow:0 10px 30px rgba(176,141,87,.3);}
+  .cta:hover{background:var(--gold-dark);transform:translateY(-2px);}
+  .cta svg{width:20px;height:20px;}
+  .cta.alt{background:var(--gold-tint);color:var(--gold-dark);box-shadow:none;}
+  .corner{position:absolute;top:18px;inset-inline-start:18px;z-index:5;display:flex;gap:8px;align-items:center;}
+
+  /* ===== LESSON LAYOUT ===== */
+  .stage{display:none;}
+  .stage.on{display:block;animation:fade .4s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+
+  .topbar{position:sticky;top:0;z-index:50;background:var(--barbg);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;align-items:center;gap:14px;}
+  .topbar .b{font-family:var(--disp);font-size:19px;font-weight:700;white-space:nowrap;}
+  .topbar .b span{color:var(--gold);font-family:var(--body);font-size:14px;}
+  .progresswrap{flex:1;max-width:420px;height:8px;background:var(--line);border-radius:10px;overflow:hidden;margin:0 6px;}
+  .progressbar{height:100%;background:linear-gradient(90deg,var(--gold-dark),var(--gold));border-radius:10px;transition:width .4s;width:0;}
+  .lessoncount{font-size:13px;color:var(--ink-faint);font-weight:700;white-space:nowrap;}
+  .exitbtn{font-size:13px;color:var(--ink-soft);border:1px solid var(--line);padding:7px 13px;border-radius:9px;white-space:nowrap;}
+  .exitbtn:hover{color:var(--red);border-color:var(--red);}
+
+  .wrap{max-width:1000px;margin:0 auto;padding:30px 20px 130px;}
+
+  .chip-mod{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--gold-dark);background:var(--gold-tint);padding:6px 14px;border-radius:20px;margin-bottom:16px;}
+  .chip-mod .n{background:var(--gold);color:#fff;min-width:22px;height:22px;padding:0 5px;border-radius:11px;display:grid;place-items:center;font-size:11px;}
+  h2.lesson-t{font-family:var(--disp);font-size:32px;font-weight:700;line-height:1.3;margin-bottom:10px;}
+  .lesson-lead{font-size:17px;color:var(--ink-soft);line-height:1.8;margin-bottom:22px;max-width:780px;}
+
+  /* mock screen frame */
+  .mock{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);margin:22px 0;}
+  .mock-bar{background:var(--surface2);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:7px;direction:ltr;}
+  .mock-bar .dot{width:11px;height:11px;border-radius:50%;}
+  .mock-bar .u{background:#E0675B;}.mock-bar .m{background:#E0A339;}.mock-bar .g{background:#4FB488;}
+  .mock-bar .url{margin-left:10px;font-size:12px;color:var(--ink-faint);background:var(--bg);padding:5px 12px;border-radius:7px;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+  .mock-body{padding:18px;position:relative;}
+
+  /* spotlighted element */
+  .spot{position:relative;border:2px solid var(--gold);border-radius:12px;padding:14px;background:var(--gold-tint);box-shadow:0 0 0 6px rgba(176,141,87,.14);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 6px rgba(176,141,87,.14);}50%{box-shadow:0 0 0 12px rgba(176,141,87,.05);}}
+  .spot-tag{position:absolute;top:-12px;inset-inline-start:14px;background:var(--gold);color:#fff;font-size:11.5px;font-weight:700;padding:2px 10px;border-radius:20px;white-space:nowrap;}
+
+  /* callouts */
+  .callout{display:flex;gap:14px;background:var(--surface);border:1px solid var(--line);border-inline-start:4px solid var(--blue);border-radius:12px;padding:15px 17px;margin:16px 0;}
+  .callout.tip{border-inline-start-color:var(--green);}
+  .callout.warn{border-inline-start-color:var(--amber);}
+  .callout.rule{border-inline-start-color:var(--red);}
+  .callout .ico{width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;background:var(--blue-tint);color:var(--blue);}
+  .callout.tip .ico{background:var(--green-tint);color:var(--green);}
+  .callout.warn .ico{background:var(--amber-tint);color:var(--amber);}
+  .callout.rule .ico{background:var(--red-tint);color:var(--red);}
+  .callout .ico svg{width:18px;height:18px;}
+  .callout .txt{font-size:15px;line-height:1.75;color:var(--ink-soft);}
+  .callout .txt b{color:var(--ink);}
+  .callout .lbl{display:block;font-size:12px;font-weight:800;margin-bottom:2px;color:var(--blue);}
+  .callout.tip .lbl{color:var(--green);}.callout.warn .lbl{color:var(--amber);}.callout.rule .lbl{color:var(--red);}
+
+  .steps{counter-reset:s;margin:18px 0;}
+  .step{display:flex;gap:14px;padding:12px 0;border-bottom:1px dashed var(--line);}
+  .step:last-child{border-bottom:none;}
+  .step .num{counter-increment:s;flex:none;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;}
+  .step .num::before{content:counter(s);}
+  .step .sc{font-size:15.5px;line-height:1.75;padding-top:2px;}
+  .step .sc b{color:var(--gold-dark);}
+
+  /* ===== mini CRM UI pieces ===== */
+  .crm{display:flex;gap:14px;align-items:stretch;}
+  .side{background:var(--surface2);border-radius:12px;padding:10px;width:190px;flex:none;}
+  .nav{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;font-size:14px;color:var(--ink-soft);font-weight:600;}
+  .nav.on{background:var(--gold);color:#fff;}
+  .nav svg{width:18px;height:18px;flex:none;}
+  .nav .own{margin-inline-start:auto;font-size:10px;background:var(--gold-tint);color:var(--gold-dark);padding:1px 7px;border-radius:10px;}
+  .grow{flex:1;min-width:0;}
+  .hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface2);border-radius:12px;padding:10px 14px;margin-bottom:12px;flex-wrap:wrap;}
+  .brand{font-family:var(--disp);font-weight:700;font-size:16px;}
+  .tog{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;}
+  .sw{width:38px;height:22px;border-radius:12px;background:var(--line);position:relative;flex:none;}
+  .sw::after{content:'';position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s;}
+  .sw.on{background:var(--green);}
+  .sw.on::after{inset-inline-start:19px;}
+
+  .row{display:flex;align-items:center;gap:11px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:9px;}
+  .row .av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#fff;font-size:15px;background:var(--gold);}
+  .row .mid{flex:1;min-width:0;}
+  .row .nm{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .row .pv{font-size:13px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}
+  .row .end{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:11.5px;color:var(--ink-faint);flex:none;}
+  .unread{background:var(--gold);color:#fff;font-size:11px;font-weight:800;padding:1px 8px;border-radius:20px;}
+  .row.sel{border-color:var(--gold);border-width:2px;}
+  .cbox{width:18px;height:18px;border-radius:5px;border:2px solid var(--line);flex:none;display:grid;place-items:center;}
+  .cbox.on{background:var(--gold);border-color:var(--gold);color:#fff;}
+  .cbox svg{width:12px;height:12px;}
+
+  .ptag{display:inline-flex;align-items:center;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:20px;color:#fff;letter-spacing:.3px;}
+  .p-wa{background:#25A366;}.p-fb{background:#1877F2;}.p-ig{background:#D6336C;}.p-tt{background:#111;}
+  html[data-theme="dark"] .p-tt{background:#000;border:1px solid #555;}
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:20px;}
+  .c-ok{background:var(--green-tint);color:var(--green);}
+  .c-off{background:var(--surface2);color:var(--ink-faint);border:1px solid var(--line);}
+  .c-warn{background:var(--amber-tint);color:var(--amber);}
+  .c-red{background:var(--red-tint);color:var(--red);}
+  .c-gold{background:var(--gold-tint);color:var(--gold-dark);}
+
+  .chat{background:var(--bg);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;}
+  .bub{max-width:78%;font-size:14px;line-height:1.6;padding:9px 13px;border-radius:14px;}
+  .bub.in{align-self:flex-start;background:var(--surface);border:1px solid var(--line);}
+  .bub.out{align-self:flex-end;background:var(--gold);color:#fff;}
+  .bub .st{display:block;font-size:11px;opacity:.85;margin-top:3px;text-align:end;}
+  .bub.cmt{border:1px dashed var(--gold);background:var(--gold-tint);}
+  .composer{display:flex;gap:8px;margin-top:10px;}
+  .composer .in{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;color:var(--ink-faint);}
+
+  .fld{margin-bottom:9px;}
+  .fld .l{font-size:12px;color:var(--ink-soft);margin-bottom:4px;font-weight:600;}
+  .fld .v{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:13.5px;min-height:38px;}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+  .kpi{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px;}
+  .kpi .v{font-family:var(--disp);font-size:28px;font-weight:700;line-height:1;color:var(--gold-dark);}
+  .kpi .l{font-size:12.5px;color:var(--ink-soft);margin-top:6px;}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:700;font-size:13.5px;padding:8px 15px;border-radius:10px;}
+  .btn-gold{background:var(--gold);color:#fff;}
+  .btn-ghost{border:1px solid var(--line);color:var(--ink);}
+  .btn-red{border:1px solid var(--red);color:var(--red);}
+  .sel-box{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:6px 11px;font-size:13px;}
+  .sel-box::after{content:'▾';color:var(--ink-faint);font-size:11px;}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;}
+  .hint{font-size:12.5px;color:var(--ink-faint);}
+  .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0;}
+  .flow .box{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:center;font-size:13.5px;min-width:130px;}
+  .flow .box b{display:block;font-size:14.5px;margin-bottom:2px;}
+  .flow .arr{color:var(--gold);font-weight:800;font-size:20px;}
+
+  /* quiz */
+  .quiz{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin:20px 0;}
+  .quiz .q{font-size:16.5px;margin-bottom:14px;font-weight:700;line-height:1.7;}
+  .quiz-opt{display:block;width:100%;text-align:start;background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:13px 16px;font-size:15px;margin-bottom:10px;transition:.15s;color:var(--ink-soft);line-height:1.6;}
+  .quiz-opt:hover{border-color:var(--gold);color:var(--ink);}
+  .quiz-opt.correct{background:var(--green-tint);border-color:var(--green);color:var(--ink);font-weight:700;}
+  .quiz-opt.wrong{background:var(--red-tint);border-color:var(--red);color:var(--ink);}
+  .quiz-fb{font-size:14.5px;margin-top:8px;padding:12px 14px;border-radius:10px;display:none;line-height:1.7;}
+  .quiz-fb.show{display:block;}
+  .quiz-fb.good{background:var(--green-tint);color:var(--green);}
+  .quiz-fb.bad{background:var(--red-tint);color:var(--red);}
+  .score{font-weight:800;color:var(--gold-dark);margin-top:6px;}
+
+  /* nav footer */
+  .navbar{position:fixed;bottom:0;left:0;right:0;z-index:60;background:var(--barbg);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:12px 20px;display:flex;align-items:center;gap:14px;justify-content:space-between;}
+  .nav-btn{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;padding:11px 22px;border-radius:11px;transition:.15s;}
+  .nav-next{background:var(--gold);color:#fff;}
+  .nav-next:hover{background:var(--gold-dark);}
+  .nav-prev{border:1px solid var(--line);color:var(--ink-soft);}
+  .nav-prev:hover{color:var(--ink);border-color:var(--ink-faint);}
+  .nav-btn svg{width:17px;height:17px;}
+  .nav-mid{font-size:13px;color:var(--ink-faint);text-align:center;}
+
+  /* modules list on cover */
+  .mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:34px;text-align:start;}
+  .mod-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;}
+  .mod-card .mn{font-family:var(--disp);font-size:15px;color:var(--gold);font-weight:700;}
+  .mod-card .mt{font-size:14.5px;font-weight:700;margin:4px 0 3px;}
+  .mod-card .md{font-size:12.5px;color:var(--ink-faint);line-height:1.6;}
+
+  /* finish */
+  .finish .big{width:90px;height:90px;border-radius:50%;background:var(--green-tint);color:var(--green);display:grid;place-items:center;margin:0 auto 22px;}
+  .finish .big svg{width:46px;height:46px;}
+  .finish h2{font-family:var(--disp);font-size:38px;font-weight:700;margin-bottom:12px;}
+  .finish p{font-size:16px;color:var(--ink-soft);line-height:1.8;max-width:540px;margin:0 auto 8px;}
+  .recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:28px auto;max-width:780px;text-align:start;}
+  .recap-item{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:13.5px;color:var(--ink-soft);line-height:1.6;}
+  .recap-item b{color:var(--ink);display:block;margin-bottom:3px;}
+
+  /* toggles */
+  .langtog{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex:none;background:var(--surface);direction:ltr;}
+  .langtog button{padding:7px 12px;font-size:12.5px;font-weight:800;color:var(--ink-faint);}
+  .langtog button.on{background:var(--gold);color:#fff;}
+  .themetog{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--line);border-radius:9px;flex:none;color:var(--ink-faint);background:var(--surface);transition:.2s;}
+  .themetog:hover{color:var(--gold);border-color:var(--gold);}
+  .themetog svg{width:17px;height:17px;}
+
+  #opin{width:190px;text-align:center;letter-spacing:8px;font-size:20px;padding:12px;border-radius:11px;background:var(--surface);border:1px solid var(--line);color:var(--ink);margin:18px auto 4px;display:block;outline:none;font-family:inherit;}
+  #opin:focus{border-color:var(--gold);}
+
+  /* ===== PHONE ===== */
+  @media(max-width:720px){
+    .kpi-row{grid-template-columns:1fr 1fr;}
+    .crm{flex-direction:column;}
+    .side{width:100%;display:flex;flex-wrap:wrap;gap:4px;}
+    .side .nav{padding:7px 9px;font-size:12.5px;}
+    .two{grid-template-columns:1fr;}
+    h2.lesson-t{font-size:25px;}
+    .lesson-lead{font-size:16px;}
+    .cover .logo{font-size:40px;}
+    .cover h1{font-size:27px;}
+    .topbar{padding:10px 12px;gap:8px;flex-wrap:wrap;}
+    .topbar .b{font-size:16px;}
+    .topbar .b span{display:none;}
+    .progresswrap{order:9;flex-basis:100%;max-width:none;margin:2px 0 0;}
+    .nav-btn{padding:10px 16px;font-size:14px;}
+    .navbar{padding:10px 12px;}
+    .wrap{padding:22px 14px 120px;}
+    .mock-body{padding:12px;}
+    .bub{max-width:90%;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<div class="cover" id="cover">
+  <div class="corner">
+    <div class="langtog"><button onclick="setLang('ar')" id="cl-ar">AR</button><button onclick="setLang('en')" id="cl-en">EN</button></div>
+    <button class="themetog" onclick="toggleTheme()" title="Theme"><svg id="cl-theme-icon" viewBox="0 0 24 24" fill="none"></svg></button>
+  </div>
+  <div class="cover-in">
+    <div class="logo">EGY <span>FOX</span></div>
+    <div class="sub" data-i18n="sub">EG-FOX Decoration Foam · CRM</div>
+    <div class="rule"></div>
+    <h1 data-i18n="coverTitle">Training Academy</h1>
+    <p data-i18n="coverP1">Welcome. This guided course teaches you the whole system step by step: every screen, every button.</p>
+    <p class="meta" data-i18n="coverP2">About 15 minutes · No real data is touched · You can restart any time</p>
+    <button class="cta" onclick="start()">
+      <span data-i18n="startBtn">Start the training</span>
+      <svg class="flip" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="mods" id="modsList"></div>
+    <div style="margin-top:26px;"><button class="exitbtn" onclick="ownerGate()" data-i18n="ownerLink">Owner training 🔒</button></div>
+  </div>
+</div>
+
+<!-- ============ REP COURSE ============ -->
+<div id="course" style="display:none;">
+  <div class="topbar">
+    <div class="b">EGY FOX <span data-i18n="topbarAcademy">· Academy</span></div>
+    <div class="progresswrap"><div class="progressbar" id="pbar"></div></div>
+    <div class="lessoncount" dir="ltr" id="lcount">1 / 1</div>
+    <div class="langtog"><button onclick="setLang('ar')" id="l-ar">AR</button><button onclick="setLang('en')" id="l-en">EN</button></div>
+    <button class="themetog" onclick="toggleTheme()" title="Theme"><svg id="l-theme-icon" viewBox="0 0 24 24" fill="none"></svg></button>
+    <button class="exitbtn" onclick="exitCourse()" data-i18n="exitBtn">Exit</button>
+  </div>
+  <div id="stages"></div>
+  <div class="navbar">
+    <button class="nav-btn nav-prev" onclick="prev()" id="prevBtn"></button>
+    <div class="nav-mid" id="navMid"></div>
+    <button class="nav-btn nav-next" onclick="next()" id="nextBtn"></button>
+  </div>
+</div>
+
+<!-- ============ OWNER PIN GATE ============ -->
+<div class="cover" id="ogate" style="display:none;">
+  <div class="corner">
+    <div class="langtog"><button onclick="setLang('ar')" id="g-ar">AR</button><button onclick="setLang('en')" id="g-en">EN</button></div>
+  </div>
+  <div class="cover-in" style="max-width:440px;">
+    <div style="width:58px;height:58px;border-radius:16px;background:var(--gold-tint);color:var(--gold-dark);display:grid;place-items:center;margin:0 auto 16px;"><svg viewBox="0 0 24 24" fill="none" style="width:28px;height:28px;"><rect x="4" y="10" width="16" height="11" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 018 0v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+    <h1 style="font-size:30px;" data-i18n="ogateTitle">Owner training</h1>
+    <p data-i18n="ogateP">This part is for the owner only. Enter the PIN to continue.</p>
+    <input id="opin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" onkeydown="if(event.key==='Enter')checkOwnerPin()" />
+    <div id="opinErr" style="color:var(--red);font-size:13px;height:18px;"></div>
+    <button class="cta" style="margin-top:8px;" onclick="checkOwnerPin()" data-i18n="unlockBtn">Unlock</button>
+    <div style="margin-top:16px;"><button class="exitbtn" onclick="backToCover()" data-i18n="backBtn">Back</button></div>
+  </div>
+</div>
+
+<!-- ============ OWNER COURSE ============ -->
+<div id="ocourse" style="display:none;">
+  <div class="topbar">
+    <div class="b">EGY FOX <span data-i18n="topbarOwner">· Owner</span></div>
+    <div class="progresswrap"><div class="progressbar" id="opbar"></div></div>
+    <div class="lessoncount" dir="ltr" id="olcount">1 / 1</div>
+    <div class="langtog"><button onclick="setLang('ar')" id="ol-ar">AR</button><button onclick="setLang('en')" id="ol-en">EN</button></div>
+    <button class="themetog" onclick="toggleTheme()" title="Theme"><svg id="ol-theme-icon" viewBox="0 0 24 24" fill="none"></svg></button>
+    <button class="exitbtn" onclick="backToCover()" data-i18n="exitBtn">Exit</button>
+  </div>
+  <div id="ostages"></div>
+  <div class="navbar">
+    <button class="nav-btn nav-prev" onclick="oPrev()" id="oprevBtn"></button>
+    <div class="nav-mid" id="onavMid"></div>
+    <button class="nav-btn nav-next" onclick="oNext()" id="onextBtn"></button>
+  </div>
+</div>
+
+<script>
+/* Owner section gate. This is only a soft lock for the training page (anyone can read the
+   page source); the owner lessons contain no secrets. Change the PIN here if you like. */
+const OWNER_PIN = '2026';
+const APP_URL = 'el4aby7.github.io/EGY-Fox';
+
+/* ============ I18N — UI CHROME ============ */
+const UI = {
+ en:{sub:'EG-FOX Decoration Foam · CRM', coverTitle:'Training Academy',
+  coverP1:'Welcome. This guided course teaches you the whole system step by step: every screen, every button.',
+  coverP2:'About 15 minutes · No real data is touched · You can restart any time',
+  startBtn:'Start the training', topbarAcademy:'· Academy', topbarOwner:'· Owner', exitBtn:'Exit', backBtn:'Back',
+  nextBtn:'Next', finishBtn:'Finish', doneBtn:'Done', lesson:'Lesson', finalCheck:'Final check', ownerLesson:'Owner lesson',
+  ownerLink:'Owner training 🔒', ogateTitle:'Owner training', ogateP:'This part is for the owner only. Enter the PIN to continue.',
+  unlockBtn:'Unlock', wrongPin:'Wrong PIN, try again', score:'Your score',
+  mods:[['01','Getting in','Signing in, the screen, phone view'],['02','Available / Away','The switch that decides who gets chats'],
+   ['03','How chats reach you','Fair sharing and returning clients'],['04','The Inbox','Your chats from every platform'],
+   ['05','Replying','The 24-hour rule and message ticks'],['06','Comments','Leads from posts and ads'],
+   ['07','Client profile','Record everything about the client'],['08','Clients & mass messages','Find, filter and message many at once']]
+ },
+ ar:{sub:'إيجي فوكس للديكور الفوم · نظام إدارة العملاء', coverTitle:'أكاديمية التدريب',
+  coverP1:'أهلاً بيك. الكورس ده هيعلّمك السيستم كله خطوة بخطوة — كل شاشة وكل زرار.',
+  coverP2:'حوالي 15 دقيقة · مفيش أي بيانات حقيقية بتتغير · تقدر تعيده في أي وقت',
+  startBtn:'ابدأ التدريب', topbarAcademy:'· الأكاديمية', topbarOwner:'· المالك', exitBtn:'خروج', backBtn:'رجوع',
+  nextBtn:'التالي', finishBtn:'إنهاء', doneBtn:'تم', lesson:'الدرس', finalCheck:'الاختبار النهائي', ownerLesson:'درس المالك',
+  ownerLink:'تدريب المالك 🔒', ogateTitle:'تدريب المالك', ogateP:'الجزء ده للمالك بس. اكتب الرقم السري عشان تكمّل.',
+  unlockBtn:'فتح', wrongPin:'الرقم السري غلط، جرّب تاني', score:'نتيجتك',
+  mods:[['01','الدخول','تسجيل الدخول، الشاشة، والموبايل'],['02','متاح / غير متاح','الزرار اللي بيحدد مين ياخد المحادثات'],
+   ['03','المحادثات بتوصلك إزاي','توزيع عادل والعملاء الراجعين'],['04','صندوق الرسائل','محادثاتك من كل المنصات'],
+   ['05','الرد','قاعدة الـ24 ساعة وعلامات الرسائل'],['06','التعليقات','عملاء من المنشورات والإعلانات'],
+   ['07','ملف العميل','سجّل كل حاجة عن العميل'],['08','العملاء والرسائل الجماعية','دوّر، فلتر، وابعت لكذا عميل مرة واحدة']]
+ }
+};
+let LANG = 'ar';
+try{ if(localStorage.getItem('egyfox_academy_lang')==='en') LANG='en'; }catch(e){}
+const tx = (en, ar) => LANG === 'ar' ? ar : en;
+
+function applyChrome(){
+  const t = UI[LANG];
+  document.documentElement.lang = LANG; document.documentElement.dir = LANG==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ const k=el.getAttribute('data-i18n'); if(t[k]!==undefined) el.textContent=t[k]; });
+  ['cl','l','ol','g','f'].forEach(p=>{
+    const a=document.getElementById(p+'-ar'), e=document.getElementById(p+'-en');
+    if(a&&e){ a.classList.toggle('on',LANG==='ar'); e.classList.toggle('on',LANG==='en'); }
+  });
+  const mods=document.getElementById('modsList');
+  if(mods) mods.innerHTML = t.mods.map(m=>`<div class="mod-card"><div class="mn">${m[0]}</div><div class="mt">${m[1]}</div><div class="md">${m[2]}</div></div>`).join('');
+  const back = `${svg(ARROW_L,'flip')} ${t.backBtn}`;
+  ['prevBtn','oprevBtn'].forEach(id=>{ document.getElementById(id).innerHTML = back; });
+}
+function setLang(lang){
+  LANG = lang;
+  try{ localStorage.setItem('egyfox_academy_lang', lang); }catch(e){}
+  applyChrome();
+  if(window._onFinish){ finish(); return; }
+  if(built){ stagesEl.innerHTML=''; renderStaffStages(); if(courseOpen()) showStage(idx); }
+  if(oBuilt){ ostagesEl.innerHTML=''; renderOwnerStages(); if(ocourseOpen()) oShow(oidx); }
+}
+
+/* ============ THEME ============ */
+const SUN_ICON='<circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
+const MOON_ICON='<path d="M20.5 14.5A8.5 8.5 0 019.5 3.5 8.5 8.5 0 1020.5 14.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>';
+function applyThemeIcons(){
+  const icon = document.documentElement.getAttribute('data-theme')==='light' ? MOON_ICON : SUN_ICON;
+  ['cl-theme-icon','l-theme-icon','ol-theme-icon','f-theme-icon'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=icon; });
+}
+function setTheme(theme){
+  document.documentElement.setAttribute('data-theme', theme);
+  try{ localStorage.setItem('egyfox_academy_theme', theme); }catch(e){}
+  applyThemeIcons();
+}
+function toggleTheme(){ setTheme(document.documentElement.getAttribute('data-theme')==='light' ? 'dark' : 'light'); }
+(function initTheme(){
+  let saved='light';
+  try{ saved=localStorage.getItem('egyfox_academy_theme')||'light'; }catch(e){}
+  document.documentElement.setAttribute('data-theme', saved==='dark'?'dark':'light');
+})();
+
+/* ============ ICONS + HELPERS ============ */
+const IC = {
+  inbox:'<path d="M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6l2-8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+  clients:'<circle cx="9" cy="8" r="3.3" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 20c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5M16 4.5a3.3 3.3 0 010 6.6M18 14.7c2.2.6 3.5 2.4 3.5 5.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+  overview:'<rect x="3" y="3" width="7" height="9" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="3" width="7" height="5" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="12" width="7" height="9" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="16" width="7" height="5" rx="1.5" stroke="currentColor" stroke-width="1.7"/>',
+  account:'<circle cx="12" cy="9" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 19.5a7 7 0 0113 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+  reps:'<circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c.6-3.4 3.4-5.5 7-5.5s6.4 2.1 7 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+  tag:'<path d="M3 12V4a1 1 0 011-1h8l9 9-9 9-9-9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="7.5" cy="7.5" r="1.4" fill="currentColor"/>',
+  tpl:'<path d="M4 5h16v11H8l-4 4V5ZM8 9h8M8 12h5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>',
+  tip:'<path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.2 1 2.5h6c0-1.3.3-1.8 1-2.5A6 6 0 0012 3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+  warn:'<path d="M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 001.7 3h16.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+  info:'<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  check:'<path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  lock:'<rect x="4" y="10" width="16" height="11" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 018 0v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  menu:'<path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+};
+const ARROW_R='<path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
+const ARROW_L='<path d="M19 12H5M11 6l-6 6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
+const svg=(p,cls='')=>`<svg viewBox="0 0 24 24" fill="none"${cls?` class="${cls}"`:''}>${p}</svg>`;
+
+const callout=(kind,lblEn,lblAr,icon)=>(en,ar)=>`<div class="callout ${kind}"><div class="ico">${svg(icon)}</div><div class="txt"><span class="lbl">${tx(lblEn,lblAr)}</span>${tx(en,ar)}</div></div>`;
+const tip  = callout('tip','Tip','نصيحة',IC.tip);
+const warn = callout('warn','Watch out','خد بالك',IC.warn);
+const rule = callout('rule','Golden rule','قاعدة أساسية',IC.warn);
+const info = callout('','Good to know','معلومة تهمك',IC.info);
+const steps = (...items)=>`<div class="steps">${items.map(s=>`<div class="step"><div class="num"></div><div class="sc">${s}</div></div>`).join('')}</div>`;
+
+const frame=(inner,path='inbox')=>`<div class="mock"><div class="mock-bar"><span class="dot u"></span><span class="dot m"></span><span class="dot g"></span><span class="url">${APP_URL}/#/${path}</span></div><div class="mock-body">${inner}</div></div>`;
+const P = {wa:['p-wa','WhatsApp'], fb:['p-fb','Facebook'], ig:['p-ig','Instagram'], tt:['p-tt','TikTok']};
+const ptag = k => `<span class="ptag ${P[k][0]}">${P[k][1]}</span>`;
+const row = (o)=>`<div class="row${o.sel?' sel':''}">${o.cb!==undefined?`<span class="cbox${o.cb?' on':''}">${o.cb?svg(IC.check):''}</span>`:''}<div class="av" style="${o.color?`background:${o.color}`:''}">${o.name.trim()[0]}</div>
+  <div class="mid"><div class="nm">${o.name} ${o.p?ptag(o.p):''} ${o.extra||''}</div><div class="pv">${o.pv}</div></div>
+  <div class="end">${o.time||''}${o.unread?`<span class="unread">${o.unread}</span>`:''}${o.end||''}</div></div>`;
+const sideNav = (on, owner)=>{
+  const items=[['inbox',tx('Inbox','صندوق الرسائل'),IC.inbox],['clients',tx('Clients','العملاء'),IC.clients],['overview',tx('Overview','نظرة عامة'),IC.overview],['account',tx('My account','حسابي'),IC.account]];
+  const own=[['reps',tx('Sales reps','المندوبين'),IC.reps],['cats',tx('Categories','التصنيفات'),IC.tag],['tpl',tx('WhatsApp templates','قوالب واتساب'),IC.tpl]];
+  return `<div class="side">${items.map(i=>`<div class="nav${i[0]===on?' on':''}">${svg(i[2])}${i[1]}</div>`).join('')}${owner?own.map(i=>`<div class="nav${i[0]===on?' on':''}">${svg(i[2])}${i[1]}</div>`).join(''):''}</div>`;
+};
+const hdr = (avail)=>`<div class="hdr"><span class="brand">${tx('EGY Fox CRM','إيجي فوكس CRM')}</span>${avail===null?`<span class="chip c-gold">${tx('Owner','المالك')}</span>`:`<span class="tog"><span class="sw${avail?' on':''}"></span>${avail?tx('Available','متاح'):tx('Away','غير متاح')}</span>`}</div>`;
+const field=(l,v)=>`<div class="fld"><div class="l">${l}</div><div class="v">${v}</div></div>`;
+
+/* ============ REP LESSONS ============ */
+const L = [];
+
+/* 01 — sign in */
+L.push({mod:'01',tag:()=>tx('Getting in','الدخول'),title:()=>tx('Signing in','تسجيل الدخول'),
+ lead:()=>tx('Each rep has their own account. The owner creates it for you and gives you your email and password.',
+  'كل مندوب ليه حساب خاص بيه. المالك هو اللي بيعمله ويديك الإيميل وكلمة المرور بتوعك.'),
+ mock:()=>frame(`<div style="max-width:340px;margin:0 auto;text-align:center;padding:8px 0;">
+   <div style="font-family:var(--disp);font-size:24px;font-weight:700;">${tx('EGY Fox CRM','إيجي فوكس CRM')}</div>
+   <div style="font-size:12px;color:var(--ink-faint);margin:4px 0 22px;">${tx('Clients & conversations','إدارة العملاء والمحادثات')}</div>
+   <div class="spot" style="text-align:start;"><div class="spot-tag">${tx('Type here','اكتب هنا')}</div>
+     ${field(tx('Email','البريد الإلكتروني'),'<span dir="ltr">ahmed@egyfox.com</span>')}
+     ${field(tx('Password','كلمة المرور'),'••••••••••')}</div>
+   <div class="btn btn-gold" style="width:100%;margin-top:16px;padding:11px;">${tx('Sign in','تسجيل الدخول')}</div></div>`,'login'),
+ content:()=>steps(
+   tx(`Open <b>${APP_URL}</b> on your phone or computer.`,`افتح <b>${APP_URL}</b> من الموبايل أو الكمبيوتر.`),
+   tx('Type the <b>email and password</b> the owner gave you.','اكتب <b>الإيميل وكلمة المرور</b> اللي المالك اداهوملك.'),
+   tx('Press <b>Sign in</b>. You land straight in the <b>Inbox</b>.','دوس <b>تسجيل الدخول</b>. هتلاقي نفسك في <b>صندوق الرسائل</b> على طول.'))
+  + info('If you see <b>“This account is deactivated. Contact the owner.”</b>, the owner has paused your account. Only the owner can turn it back on.',
+     'لو ظهرتلك رسالة <b>«هذا الحساب غير مفعّل. تواصل مع المالك.»</b> يبقى المالك وقّف حسابك. المالك بس اللي يقدر يرجّعه.')
+  + rule('Your account is yours alone. Never give your password to anyone, even another rep: every reply you send is saved under your name.',
+     'حسابك ليك انت بس. متديش كلمة المرور لحد، حتى لو مندوب زميلك: كل رد بتبعته بيتسجل باسمك.')
+});
+
+/* 02 — the screen */
+L.push({mod:'01',tag:()=>tx('Getting in','الدخول'),title:()=>tx('Finding your way around','اتعرّف على الشاشة'),
+ lead:()=>tx('Four pages, one switch at the top. It works the same on a phone and on a computer.',
+  'أربع صفحات وزرار واحد فوق. السيستم شغال بنفس الشكل على الموبايل والكمبيوتر.'),
+ mock:()=>frame(`<div class="crm">${sideNav('inbox',false)}<div class="grow">${hdr(true)}
+   <div class="row"><div class="av">☰</div><div class="mid"><div class="nm">${tx('On a phone','على الموبايل')}</div><div class="pv" style="white-space:normal">${tx('The pages hide behind the menu button (☰) at the top. Tap it to switch pages.','الصفحات بتستخبى ورا زرار القايمة (☰) فوق. دوس عليه عشان تتنقل.')}</div></div></div>
+   <div class="row"><div class="av" style="background:var(--ink-soft)">A</div><div class="mid"><div class="nm">${tx('Language & theme','اللغة والشكل')}</div><div class="pv" style="white-space:normal">${tx('Switch عربي / English and light / dark mode from the menu.','غيّر عربي / English والوضع الفاتح / الداكن من القايمة.')}</div></div></div>
+   </div></div>`),
+ content:()=>steps(
+   tx('<b>Inbox</b>: all your chats from WhatsApp, Facebook, Instagram and TikTok, in one list.','<b>صندوق الرسائل</b>: كل محادثاتك من واتساب وفيسبوك وإنستجرام وتيك توك في قايمة واحدة.'),
+   tx('<b>Clients</b>: every client you look after, with search and filters.','<b>العملاء</b>: كل العملاء اللي معاك، مع بحث وفلاتر.'),
+   tx('<b>Overview</b>: a quick look at the team: who is online, new leads today, open chats.','<b>نظرة عامة</b>: نظرة سريعة على الفريق: مين متصل، العملاء الجداد النهاردة، والمحادثات المفتوحة.'),
+   tx('<b>My account</b>: change your name, email or password.','<b>حسابي</b>: غيّر اسمك أو الإيميل أو كلمة المرور.'),
+   tx('The <b>Available</b> switch at the top is the most important button in the system. Next lesson is all about it.','زرار <b>متاح</b> اللي فوق هو أهم زرار في السيستم. الدرس الجاي كله عنه.'))
+  + info('To change your password in <b>My account</b> you must type your <b>current password</b> first. Leave the new-password boxes empty if you only want to change your name.',
+     'عشان تغيّر كلمة المرور من <b>حسابي</b> لازم تكتب <b>كلمة المرور الحالية</b> الأول. سيب خانات كلمة المرور الجديدة فاضية لو عايز تغيّر اسمك بس.')
+});
+
+/* 03 — available */
+L.push({mod:'02',tag:()=>tx('Available / Away','متاح / غير متاح'),title:()=>tx('The Available switch','زرار «متاح»'),
+ lead:()=>tx('New chats only go to reps who are <b>Available</b>. This one switch decides whether new clients come to you.',
+  'المحادثات الجديدة بتروح بس للمندوبين اللي <b>متاحين</b>. الزرار ده لوحده هو اللي بيحدد هل عملاء جداد هيوصلولك ولا لأ.'),
+ mock:()=>frame(`<div class="two">
+   <div class="spot"><div class="spot-tag">${tx('Working','شغال')}</div>${hdr(true)}<div class="hint">${tx('You receive new chats.','بتستقبل محادثات جديدة.')}</div></div>
+   <div style="border:1px solid var(--line);border-radius:12px;padding:14px;">${hdr(false)}<div class="hint">${tx('No new chats come to you.','مفيش محادثات جديدة هتوصلك.')}</div></div></div>`),
+ content:()=>steps(
+   tx('Starting your shift? Turn the switch <b>on</b> (green = Available).','بدأت شيفتك؟ شغّل الزرار (<b>أخضر = متاح</b>).'),
+   tx('Going on a break or leaving? Turn it <b>off</b> (Away). New leads go to your colleagues instead of waiting for you.','رايح بريك أو مروّح؟ اقفله (<b>غير متاح</b>). العملاء الجداد هيروحوا لزمايلك بدل ما يستنوك.'),
+   tx('Keep the CRM <b>open</b> while you work. If you close the page or your phone goes off, after about <b>3 minutes</b> the system counts you as offline, even if the switch is still on.','خلّي السيستم <b>مفتوح</b> وانت شغال. لو قفلت الصفحة أو الموبايل فصل، بعد حوالي <b>3 دقايق</b> السيستم بيعتبرك غير متصل حتى لو الزرار لسه شغال.'))
+  + tip('Clients who already talk to you still reach you while you are Away. The switch only controls <b>new</b> clients.',
+     'العملاء اللي بيتكلموا معاك أصلاً هيفضلوا يوصلولك حتى وانت غير متاح. الزرار بيتحكم في العملاء <b>الجداد</b> بس.')
+  + info('The owner can set some reps to receive chats even when offline. If that applies to you, the owner will tell you.',
+     'المالك يقدر يخلّي مندوب معين يستقبل محادثات حتى وهو غير متصل. لو ده عليك، المالك هيقولك.')
+});
+
+/* 04 — assignment */
+L.push({mod:'03',tag:()=>tx('How chats reach you','المحادثات بتوصلك إزاي'),title:()=>tx('Who gets the new client?','مين ياخد العميل الجديد؟'),
+ lead:()=>tx('Nobody picks chats by hand. The system shares them out fairly, the moment the client writes.',
+  'محدش بيختار المحادثات بإيده. السيستم بيوزعها بالعدل أول ما العميل يكتب.'),
+ mock:()=>frame(`<div class="flow">
+   <div class="box"><b>${tx('New message','رسالة جديدة')}</b>${ptag('wa')} ${ptag('ig')}</div><div class="arr flip">→</div>
+   <div class="box"><b>${tx('Known client?','عميل قديم؟')}</b>${tx('Yes → same rep as before','أيوه ← نفس المندوب بتاعه')}</div><div class="arr flip">→</div>
+   <div class="box"><b>${tx('New client','عميل جديد')}</b>${tx('→ Available rep with the fewest open chats','← المندوب المتاح اللي معاه أقل محادثات مفتوحة')}</div></div>
+   <div style="margin-top:14px;">
+   ${row({name:tx('Ahmed (you)','أحمد (انت)'),p:'wa',pv:tx('3 open chats · Available','3 محادثات مفتوحة · متاح'),end:`<span class="chip c-ok">${tx('Gets it','هياخدها')}</span>`,sel:true})}
+   ${row({name:tx('Mona','منى'),p:'fb',pv:tx('5 open chats · Available','5 محادثات مفتوحة · متاحة'),color:'#8C6D3F'})}
+   ${row({name:tx('Karim','كريم'),p:'ig',pv:tx('1 open chat · Away','محادثة واحدة مفتوحة · غير متاح'),color:'#7D786F',end:`<span class="chip c-off">${tx('Skipped','متخطّى')}</span>`})}</div>`),
+ content:()=>steps(
+   tx('A <b>returning client</b> always goes back to the rep who served them before, even if that rep is Away. You keep your clients.','<b>العميل الراجع</b> دايماً بيرجع للمندوب اللي خدمه قبل كده، حتى لو المندوب ده غير متاح. عملاءك بيفضلوا معاك.'),
+   tx('A <b>new client</b> goes to the <b>Available</b> rep with the <b>fewest open chats</b>.','<b>العميل الجديد</b> بيروح للمندوب <b>المتاح</b> اللي معاه <b>أقل عدد محادثات مفتوحة</b>.'),
+   tx('If nobody is Available, the chat <b>waits</b> and is handed out the moment someone turns Available.','لو مفيش حد متاح، المحادثة <b>بتستنى</b> وبتتوزع أول ما حد يبقى متاح.'))
+  + tip('<b>Close</b> chats that are finished. Open chats count against you, so closing finished ones keeps the sharing fair and your list tidy.',
+     '<b>اقفل</b> المحادثات اللي خلصت. المحادثات المفتوحة بتتحسب عليك، فقفل اللي خلص بيخلّي التوزيع عادل وقايمتك منظمة.')
+});
+
+/* 05 — inbox */
+L.push({mod:'04',tag:()=>tx('The Inbox','صندوق الرسائل'),title:()=>tx('Your Inbox','صندوق رسائلك'),
+ lead:()=>tx('Every platform in one list. You only ever see your own chats.',
+  'كل المنصات في قايمة واحدة. انت بتشوف محادثاتك انت بس.'),
+ mock:()=>frame(`<div class="bar"><span class="sel-box">${tx('Open','مفتوحة')}</span><span class="sel-box">${tx('Search','بحث')}</span><span class="btn btn-ghost">${tx('Select','تحديد')}</span></div>
+   ${row({name:tx('Hany Wahba','هاني وهبة'),p:'wa',pv:tx('How much is the 12 cm cornice per metre?','الكرنيشة 12 سم المتر بكام؟'),time:'10:42',unread:2})}
+   ${row({name:'Sara Adel',p:'ig',pv:tx('Do you deliver to New Cairo?','بتوصلوا التجمع؟'),time:'10:15',unread:1,color:'#D6336C'})}
+   ${row({name:tx('Mahmoud Fathy','محمود فتحي'),p:'fb',pv:tx('💬 Commented on an ad: price?','💬 علّق على إعلان: السعر؟'),time:tx('Yesterday','امبارح'),color:'#1877F2'})}
+   ${row({name:'nour.decor',p:'tt',pv:tx('💬 Commented: Do you have 3D tiles?','💬 علّق: عندكم بلاط 3D؟'),time:tx('Yesterday','امبارح'),color:'#333'})}`),
+ content:()=>steps(
+   tx('The coloured tag shows the platform: <b>WhatsApp</b>, <b>Facebook</b>, <b>Instagram</b> or <b>TikTok</b>.','العلامة الملونة بتوضح المنصة: <b>واتساب</b> أو <b>فيسبوك</b> أو <b>إنستجرام</b> أو <b>تيك توك</b>.'),
+   tx('The gold number is <b>unread messages</b>. Opening the chat marks them read.','الرقم الدهبي هو <b>الرسايل اللي لسه ما اتقرتش</b>. لما تفتح المحادثة بتتعلّم إنها اتقرت.'),
+   tx('A 💬 at the start means the client <b>commented</b> on a post or ad instead of messaging. The Comments lesson covers these.','علامة 💬 في الأول معناها إن العميل <b>علّق</b> على منشور أو إعلان بدل ما يبعت رسالة. درس التعليقات بيشرحها.'),
+   tx('Use <b>Open / Closed</b> to see finished chats, and <b>Search</b> to find a client by name.','استخدم <b>مفتوحة / مغلقة</b> عشان تشوف المحادثات اللي خلصت، و<b>بحث</b> عشان تلاقي عميل باسمه.'))
+  + info('New messages appear by themselves. You never need to refresh the page.','الرسايل الجديدة بتظهر لوحدها. مش محتاج تعمل تحديث للصفحة خالص.')
+});
+
+/* 06 — replying */
+L.push({mod:'05',tag:()=>tx('Replying','الرد'),title:()=>tx('Replying and the 24-hour rule','الرد وقاعدة الـ24 ساعة'),
+ lead:()=>tx('Meta and TikTok only let a business reply within <b>24 hours of the client\'s last message</b>. The CRM shows you the time left.',
+  'ميتا وتيك توك بيسمحوا للشركة ترد بس خلال <b>24 ساعة من آخر رسالة بعتها العميل</b>. السيستم بيوريك الوقت الفاضل.'),
+ mock:()=>frame(`<div class="bar" style="justify-content:space-between;"><b>${tx('Hany Wahba','هاني وهبة')} ${ptag('wa')}</b><span class="chip c-warn">${tx('Reply window: 21h','مهلة الرد: 21س')}</span></div>
+   <div class="chat">
+     <div class="bub in">${tx('How much is the 12 cm cornice per metre?','الكرنيشة 12 سم المتر بكام؟')}</div>
+     <div class="bub out">${tx('Hello Hany! I\'ll send you the full price list now.','أهلاً يا أستاذ هاني! هبعتلك قايمة الأسعار كاملة دلوقتي.')}<span class="st">✓✓ ${tx('Read','قُرئت')}</span></div>
+     <div class="bub out">${tx('Which room is it for?','دي لأنهي أوضة؟')}<span class="st">✓ ${tx('Sent','أُرسلت')}</span></div>
+   </div>
+   <div class="composer"><div class="in">${tx('Type a reply…','اكتب ردك…')}</div><span class="btn btn-gold">${tx('Send','إرسال')}</span></div>`),
+ content:()=>steps(
+   tx('Type in the box at the bottom and press <b>Send</b>.','اكتب في الخانة اللي تحت ودوس <b>إرسال</b>.'),
+   tx('Watch the ticks: <b>Queued</b> → <b>✓ Sent</b> → <b>✓✓ Delivered</b> → <b>✓✓ Read</b>.','تابع العلامات: <b>في الانتظار</b> ← <b>✓ أُرسلت</b> ← <b>✓✓ وصلت</b> ← <b>✓✓ قُرئت</b>.'),
+   tx('If you see <b>⚠ Failed</b>, press <b>Retry</b>.','لو ظهرت <b>⚠ فشل الإرسال</b>، دوس <b>إعادة المحاولة</b>.'),
+   tx('Done with the client? Press <b>Close chat</b>. If they write again it opens by itself; you can also press <b>Reopen</b>.','خلصت مع العميل؟ دوس <b>إغلاق المحادثة</b>. لو كتب تاني بتتفتح لوحدها، وتقدر كمان تدوس <b>إعادة فتح</b>.'))
+  + rule('After 24 hours with no message from the client, the reply box locks. You cannot reply until <b>they</b> write again. So answer fast, and ask your questions before the window closes.',
+     'بعد 24 ساعة من غير رسالة من العميل، خانة الرد بتتقفل. مش هتقدر ترد غير لما <b>هو</b> يكتب تاني. فرد بسرعة، واسأل أسئلتك قبل ما المهلة تخلص.')
+  + info('WhatsApp only: once the window has closed you can still reach the client with an <b>approved template</b>, sent from <b>Mass message</b> (see the last lesson).',
+     'واتساب بس: بعد ما المهلة تخلص تقدر توصل للعميل بـ<b>قالب معتمد</b> من خلال <b>رسالة جماعية</b> (شوف آخر درس).')
+});
+
+/* 07 — comments */
+L.push({mod:'06',tag:()=>tx('Comments','التعليقات'),title:()=>tx('Leads from comments on posts and ads','عملاء من التعليقات على المنشورات والإعلانات'),
+ lead:()=>tx('When someone comments on an EGY Fox post or ad, they land in your Inbox like any chat, marked 💬.',
+  'لما حد يعلّق على منشور أو إعلان لإيجي فوكس، بيوصل صندوق رسائلك زي أي محادثة، وعليه علامة 💬.'),
+ mock:()=>frame(`<div class="chat">
+   <div class="hint">💬 ${tx('Comment on a post','تعليق على منشور')} · <u>${tx('View post','عرض المنشور')}</u></div>
+   <div class="bub in cmt">${tx('Price for the 3D panel in the ad?','سعر البانوه 3D اللي في الإعلان؟')}</div></div>
+   <div class="bar" style="margin-top:12px;"><span class="btn btn-ghost">${tx('Reply publicly','رد علني')}</span><span class="spot" style="padding:6px 12px;"><span class="spot-tag">${tx('Best','الأفضل')}</span><b>${tx('Reply privately','رد خاص')}</b></span></div>
+   <div class="hint">${tx('One private message to the commenter (once, within 7 days)','رسالة خاصة واحدة لصاحب التعليق (مرة واحدة خلال 7 أيام)')}</div>`),
+ content:()=>steps(
+   tx('<b>Reply publicly</b> posts your answer under the comment, where everyone can see it.','<b>رد علني</b> بينزل ردك تحت التعليق، وكل الناس تقدر تشوفه.'),
+   tx('<b>Reply privately</b> sends one direct message to the person. If they answer it, it becomes a normal chat with the same client.','<b>رد خاص</b> بيبعت رسالة واحدة على الخاص للشخص. لو رد عليها، بتتحول لمحادثة عادية مع نفس العميل.'),
+   tx('Meta allows <b>one</b> private reply per comment, and only within <b>7 days</b>. After that the button is disabled.','ميتا بتسمح بـ<b>رد خاص واحد</b> بس لكل تعليق، وخلال <b>7 أيام</b> بس. بعد كده الزرار بيتقفل.'),
+   tx('<b>TikTok</b> comments can only get a <b>public</b> reply; TikTok has no private reply to comments.','تعليقات <b>تيك توك</b> ليها <b>رد علني</b> بس؛ تيك توك مفيهوش رد خاص على التعليقات.'))
+  + tip('For prices, use your one private reply and invite them to chat. A short public reply like “We sent you a message 🙏” shows other people you answer fast.',
+     'للأسعار، استخدم الرد الخاص الوحيد بتاعك وادعوه يكمّل معاك على الخاص. ورد علني صغير زي «بعتنالك رسالة 🙏» بيوري باقي الناس إنكم بتردوا بسرعة.')
+});
+
+/* 08 — profile */
+L.push({mod:'07',tag:()=>tx('Client profile','ملف العميل'),title:()=>tx('Filling in the client profile','تعبئة ملف العميل'),
+ lead:()=>tx('Every chat has a profile panel next to it. What you write there stays with the client forever, even if they come back months later.',
+  'كل محادثة ليها ملف عميل جنبها. اللي بتكتبه هناك بيفضل مع العميل على طول، حتى لو رجع بعد شهور.'),
+ mock:()=>frame(`<div style="max-width:520px;margin:0 auto;"><div class="bar" style="justify-content:space-between;"><b>${tx('Client profile','ملف العميل')}</b><span class="hint">${tx('Last edited: today 10:50','آخر تعديل: النهاردة 10:50')}</span></div>
+   <div class="two">${field(tx('Client name','اسم العميل'),tx('Hany Wahba','هاني وهبة'))}${field(tx('Phone','الهاتف'),'<span dir="ltr">0100 123 4567</span>')}
+   ${field(tx('City / area','المدينة / المنطقة'),tx('Nasr City','مدينة نصر'))}${field(tx('Client type','نوع العميل'),tx('Contractor','مقاول'))}</div>
+   <div class="fld"><div class="l">${tx('Interested in','مهتم بـ')}</div><div class="bar" style="margin:0;"><span class="chip c-gold">✓ ${tx('Cornices','كرانيش')}</span><span class="chip c-gold">✓ ${tx('3D tiles','بلاط 3D')}</span><span class="chip c-off">${tx('Panels','بانوهات')}</span><span class="chip c-off">${tx('Other','أخرى')}</span></div></div>
+   ${field(tx('Category','التصنيف'),`<span class="chip c-red">● ${tx('Hot lead','عميل ساخن')}</span>`)}
+   ${field(tx('Notes','ملاحظات'),tx('Villa in Nasr City, 3 rooms. Wants a sample before ordering.','فيلا في مدينة نصر، 3 أوض. عايز عينة قبل ما يطلب.'))}
+   <div class="btn btn-gold" style="width:100%;">${tx('Save','حفظ')}</div></div>`),
+ content:()=>steps(
+   tx('Write the <b>phone</b> and <b>city</b> as soon as the client gives them.','اكتب <b>التليفون</b> و<b>المدينة</b> أول ما العميل يقولهم.'),
+   tx('Choose the <b>client type</b>: individual, contractor, designer / decorator, shop / distributor, or other.','اختار <b>نوع العميل</b>: فرد، مقاول، مصمم / مهندس ديكور، محل / موزع، أو آخر.'),
+   tx('Tick what they are <b>interested in</b>: cornices, 3D tiles, panels, other.','علّم على اللي هو <b>مهتم بيه</b>: كرانيش، بلاط 3D، بانوهات، أخرى.'),
+   tx('Pick a <b>category</b> (Hot lead, Interested, Showroom visit, Needs follow-up, Not interested…). The team filters by it.','اختار <b>تصنيف</b> (عميل ساخن، مهتم، زيارة المعرض، محتاج متابعة، مش مهتم…). الفريق بيفلتر بيه.'),
+   tx('Put the details in <b>Notes</b>, then press <b>Save</b>.','اكتب التفاصيل في <b>ملاحظات</b>، وبعدين دوس <b>حفظ</b>.'))
+  + rule('No prices, totals or payments are recorded in this system. That is on purpose. Notes are for the client\'s needs, not money.',
+     'السيستم ده مفيهوش أسعار ولا إجماليات ولا مدفوعات. ده مقصود. الملاحظات لاحتياجات العميل، مش للفلوس.')
+  + info('You can edit the profiles of your own clients. Other reps\' clients are view-only for you.','تقدر تعدّل ملفات عملاءك انت بس. عملاء المندوبين التانيين بتشوفهم بس من غير تعديل.')
+});
+
+/* 09 — duplicates */
+L.push({mod:'07',tag:()=>tx('Client profile','ملف العميل'),title:()=>tx('“Possible duplicate”','«عميل مكرر محتمل»'),
+ lead:()=>tx('The same person might message from WhatsApp and then from Instagram. When a new client has exactly the same name as an existing one, the system flags it.',
+  'نفس الشخص ممكن يبعت من واتساب وبعدين من إنستجرام. لما عميل جديد يبقى اسمه بالظبط زي عميل موجود، السيستم بيعلّم عليه.'),
+ mock:()=>frame(`<div class="callout warn" style="margin:0;"><div class="ico">${svg(IC.warn)}</div><div class="txt"><span class="lbl">${tx('Possible duplicate','عميل مكرر محتمل')}</span>${tx('Same name as: <b>Hany Wahba</b> (whatsapp · 0100 123 4567)','نفس اسم: <b>هاني وهبة</b> (whatsapp · 0100 123 4567)')}</div></div>`,'clients'),
+ content:()=>steps(
+   tx('You will see the yellow <b>Possible duplicate</b> box at the top of the profile, with the other client\'s name, platform and phone.','هتشوف مربع أصفر <b>عميل مكرر محتمل</b> فوق في الملف، فيه اسم العميل التاني ومنصته وتليفونه.'),
+   tx('Keep working with the client normally. The <b>owner</b> decides whether it is the same person.','كمّل شغلك مع العميل عادي. <b>المالك</b> هو اللي بيقرر هل هو نفس الشخص ولا لأ.'),
+   tx('If the owner confirms it is the same person, the chat moves to the rep who already had that client, and the profile is filled in from the old one.','لو المالك أكد إنه نفس الشخص، المحادثة بتروح للمندوب اللي كان معاه العميل ده، والملف بيتملي من القديم.'))
+  + tip('Ask for the client\'s phone number early. It is the quickest way for the owner to tell if two profiles are the same person.',
+     'اطلب رقم العميل بدري. ده أسرع طريقة تخلّي المالك يعرف هل الملفين لنفس الشخص.')
+});
+
+/* 10 — clients page */
+L.push({mod:'08',tag:()=>tx('Clients & mass messages','العملاء والرسائل الجماعية'),title:()=>tx('The Clients page','صفحة العملاء'),
+ lead:()=>tx('Every client you look after, in one table you can search and filter.','كل العملاء اللي معاك في جدول واحد تقدر تدوّر فيه وتفلتر.'),
+ mock:()=>frame(`<div class="bar"><span class="sel-box">${tx('Search','بحث')}</span><span class="sel-box">${tx('All categories','كل التصنيفات')}</span><span class="sel-box">${tx('All platforms','كل المنصات')}</span><span class="tog"><span class="cbox"></span>${tx('Possible duplicates only','المكررات المحتملة فقط')}</span></div>
+   ${row({name:tx('Hany Wahba','هاني وهبة'),p:'wa',pv:tx('Nasr City · Contractor','مدينة نصر · مقاول'),end:`<span class="chip c-red">${tx('Hot lead','عميل ساخن')}</span>`})}
+   ${row({name:'Sara Adel',p:'ig',pv:tx('New Cairo · Designer','التجمع · مصممة'),color:'#D6336C',end:`<span class="chip c-warn">${tx('Showroom visit','زيارة المعرض')}</span>`})}
+   ${row({name:tx('Mahmoud Fathy','محمود فتحي'),p:'fb',pv:tx('Giza · Individual','الجيزة · فرد'),color:'#1877F2',end:`<span class="chip c-off">${tx('No category','بدون تصنيف')}</span>`})}`,'clients'),
+ content:()=>steps(
+   tx('<b>Search</b> by name or phone.','<b>دوّر</b> بالاسم أو التليفون.'),
+   tx('Filter by <b>category</b> (for example all “Needs follow-up”) or by <b>platform</b>.','فلتر بـ<b>التصنيف</b> (مثلاً كل «محتاج متابعة») أو بـ<b>المنصة</b>.'),
+   tx('Tap a client to open the profile, then <b>Open chat</b> to go to the conversation.','دوس على العميل عشان يفتح ملفه، وبعدين <b>فتح المحادثة</b> عشان تروح للمحادثة.'))
+  + tip('Start every day with the <b>Needs follow-up</b> filter. Those are clients waiting to hear from you.',
+     'ابدأ كل يوم بفلتر <b>محتاج متابعة</b>. دول عملاء مستنيين يسمعوا منك.')
+});
+
+/* 11 — mass message */
+L.push({mod:'08',tag:()=>tx('Clients & mass messages','العملاء والرسائل الجماعية'),title:()=>tx('Sending a mass message','إرسال رسالة جماعية'),
+ lead:()=>tx('Send the same message to many of your clients at once, for example a new offer or a showroom invitation.',
+  'ابعت نفس الرسالة لعملاء كتير مرة واحدة، مثلاً عرض جديد أو دعوة للمعرض.'),
+ mock:()=>frame(`<div class="bar"><span class="btn btn-ghost">${tx('Select all','تحديد الكل')}</span><span class="hint">3 ${tx('selected','محدد')}</span><span class="btn btn-gold">${tx('Mass message','رسالة جماعية')}</span></div>
+   ${row({name:tx('Hany Wahba','هاني وهبة'),p:'wa',pv:tx('Last message 2 hours ago','آخر رسالة من ساعتين'),cb:true,sel:true})}
+   ${row({name:'Sara Adel',p:'ig',pv:tx('Last message 3 days ago','آخر رسالة من 3 أيام'),cb:true,color:'#D6336C'})}
+   ${row({name:tx('Omar Nabil','عمر نبيل'),p:'wa',pv:tx('Last message 5 days ago','آخر رسالة من 5 أيام'),cb:true,color:'#25A366'})}
+   <div class="kpi-row" style="grid-template-columns:repeat(3,1fr);margin-top:12px;">
+     <div class="kpi"><div class="v">1</div><div class="l">${tx('Will send to','سيُرسل إلى')}</div></div>
+     <div class="kpi"><div class="v">1</div><div class="l">${tx('WhatsApp needing a template','واتساب يحتاج قالب')}</div></div>
+     <div class="kpi"><div class="v">1</div><div class="l">${tx('Will skip','سيتم تخطي')}</div></div></div>`),
+ content:()=>steps(
+   tx('In the <b>Inbox</b>, press <b>Select</b>, then tick the chats you want (or <b>Select all</b>).','في <b>صندوق الرسائل</b> دوس <b>تحديد</b>، وبعدين علّم على المحادثات اللي عايزها (أو <b>تحديد الكل</b>).'),
+   tx('Press <b>Mass message</b> and write your text.','دوس <b>رسالة جماعية</b> واكتب رسالتك.'),
+   tx('Before sending, the box shows who <b>will get it</b> and who <b>will be skipped</b>.','قبل الإرسال، الشاشة بتوريك مين <b>هيوصله</b> ومين <b>هيتخطى</b>.'),
+   tx('For WhatsApp clients outside the 24 hours, choose an approved <b>WhatsApp template</b> so they still get a message.','لعملاء واتساب اللي برة الـ24 ساعة، اختار <b>قالب واتساب</b> معتمد عشان توصلهم رسالة برضه.'),
+   tx('Press send. A <b>Send report</b> shows exactly who got it and why anyone was skipped.','دوس إرسال. هيظهرلك <b>تقرير الإرسال</b> يوضح مين وصله ومين اتخطى وليه.'))
+  + rule('The 24-hour rule applies here too. Facebook, Instagram and TikTok clients who have not written in 24 hours are <b>always skipped</b>; there is no way around it.',
+     'قاعدة الـ24 ساعة سارية هنا كمان. عملاء فيسبوك وإنستجرام وتيك توك اللي مكتبوش من 24 ساعة <b>دايماً بيتخطوا</b>، ومفيش أي طريقة تتحايل على ده.')
+});
+
+/* QUIZ */
+L.push({quiz:true,mod:'✓',tag:()=>tx('Check yourself','اختبر نفسك'),title:()=>tx('Quick check','اختبار سريع'),
+ lead:()=>tx('Six questions. Get them right and you\'re ready to take chats.','ست أسئلة. جاوب صح وتبقى جاهز تستقبل محادثات.'),
+ questions:[
+  {q:()=>tx('You\'re going on a 30-minute lunch break. What do you do?','رايح تتغدى نص ساعة. تعمل إيه؟'),
+   opts:()=>[tx('Nothing, the system knows','ولا حاجة، السيستم عارف'),tx('Switch to Away','أحوّل لـ«غير متاح»'),tx('Sign out and ask a colleague to sign in as me','أعمل تسجيل خروج وأخلّي زميلي يدخل بحسابي')],
+   correct:1,
+   good:()=>tx('Right. Switching to Away sends new leads to your colleagues instead of leaving them waiting for you.','صح. لما تحوّل لـ«غير متاح» العملاء الجداد بيروحوا لزمايلك بدل ما يستنوك.'),
+   bad:()=>tx('Switch to <b>Away</b>. Otherwise new leads come to you while nobody answers. And never share your account.','حوّل لـ<b>غير متاح</b>. غير كده عملاء جداد هيوصلولك ومحدش هيرد. ومتشاركش حسابك أبداً.')},
+  {q:()=>tx('A client you talked to last month writes again while you\'re Away. Who gets the chat?','عميل كلمته الشهر اللي فات كتب تاني وانت غير متاح. مين ياخد المحادثة؟'),
+   opts:()=>[tx('The available rep with the fewest chats','المندوب المتاح اللي معاه أقل محادثات'),tx('It waits for the owner','بتستنى المالك'),tx('You do: returning clients stay with their rep','انت: العميل الراجع بيفضل مع المندوب بتاعه')],
+   correct:2,
+   good:()=>tx('Exactly. A returning client always goes back to their rep, even if that rep is Away.','بالظبط. العميل الراجع دايماً بيرجع للمندوب بتاعه، حتى لو المندوب ده غير متاح.'),
+   bad:()=>tx('No: a returning client always goes back to <b>you</b>, their rep, even while you\'re Away.','لأ: العميل الراجع دايماً بيرجعلك <b>انت</b>، المندوب بتاعه، حتى وانت غير متاح.')},
+  {q:()=>tx('An Instagram client\'s last message was 30 hours ago. Can you reply?','آخر رسالة من عميل إنستجرام كانت من 30 ساعة. تقدر ترد؟'),
+   opts:()=>[tx('Yes, normally','أيوه، عادي'),tx('No, not until they write again','لأ، لحد ما يكتب تاني'),tx('Yes, with a mass message','أيوه، برسالة جماعية')],
+   correct:1,
+   good:()=>tx('Correct. After 24 hours, Instagram, Facebook and TikTok replies are blocked until the client writes again.','صح. بعد 24 ساعة، الرد على إنستجرام وفيسبوك وتيك توك بيتقفل لحد ما العميل يكتب تاني.'),
+   bad:()=>tx('No. After 24 hours you can\'t reply on Instagram, not even with a mass message (it would be skipped). Only WhatsApp has templates.','لأ. بعد 24 ساعة مش هتقدر ترد على إنستجرام، حتى برسالة جماعية (هيتخطى). واتساب بس اللي ليه قوالب.')},
+  {q:()=>tx('Someone commented “price?” on a Facebook ad. How many private replies can you send them?','حد علّق «السعر؟» على إعلان فيسبوك. تقدر تبعتله كام رد خاص؟'),
+   opts:()=>[tx('One, within 7 days','واحد، خلال 7 أيام'),tx('As many as I want','زي ما أنا عايز'),tx('None, only public replies','ولا واحد، علني بس')],
+   correct:0,
+   good:()=>tx('Right. One private reply per comment, within 7 days. If they answer it, it becomes a normal chat.','صح. رد خاص واحد لكل تعليق، خلال 7 أيام. لو رد عليه، بتتحول لمحادثة عادية.'),
+   bad:()=>tx('Meta allows exactly <b>one</b> private reply per comment, within 7 days. (TikTok is the one with public replies only.)','ميتا بتسمح بـ<b>رد خاص واحد</b> بس لكل تعليق، خلال 7 أيام. (تيك توك هو اللي فيه رد علني بس.)')},
+  {q:()=>tx('A client tells you they want 3D tiles for a villa and will visit the showroom on Saturday. Where does that go?','عميل قالك إنه عايز بلاط 3D لفيلا وهييجي المعرض يوم السبت. تكتب ده فين؟'),
+   opts:()=>[tx('Nowhere, the chat is enough','ولا حتة، المحادثة كفاية'),tx('In the client profile: interests, category and notes','في ملف العميل: الاهتمامات والتصنيف والملاحظات'),tx('In a message to the owner','في رسالة للمالك')],
+   correct:1,
+   good:()=>tx('Yes. Tick “3D tiles”, set the category to “Showroom visit”, and write the details in Notes.','أيوه. علّم «بلاط 3D»، خلّي التصنيف «زيارة المعرض»، واكتب التفاصيل في الملاحظات.'),
+   bad:()=>tx('Put it in the <b>client profile</b>: tick “3D tiles”, choose “Showroom visit”, and add Notes. Then anyone can find it later.','اكتبه في <b>ملف العميل</b>: علّم «بلاط 3D»، اختار «زيارة المعرض»، وضيف ملاحظات. كده أي حد يقدر يلاقيه بعدين.')},
+  {q:()=>tx('A new client shows “Possible duplicate”. What do you do?','عميل جديد ظاهر عليه «عميل مكرر محتمل». تعمل إيه؟'),
+   opts:()=>[tx('Delete the client','أمسح العميل'),tx('Stop replying until it\'s fixed','أبطّل أرد لحد ما تتحل'),tx('Keep working normally; the owner decides','أكمّل شغلي عادي؛ المالك هو اللي بيقرر')],
+   correct:2,
+   good:()=>tx('Correct. Keep serving the client. The owner reviews duplicates and merges them if needed.','صح. كمّل خدمة العميل. المالك بيراجع المكررات ويدمجهم لو محتاج.'),
+   bad:()=>tx('Keep working with the client normally. Only the <b>owner</b> decides “Same person” or “Not a duplicate”.','كمّل مع العميل عادي. <b>المالك</b> بس هو اللي بيقرر «نفس الشخص» أو «ليس مكرراً».')}
+ ]
+});
+
+/* ============ ENGINE ============ */
+let idx = 0, built = false;
+const stagesEl = document.getElementById('stages');
+const courseOpen = ()=>document.getElementById('course').style.display==='block';
+const ocourseOpen = ()=>document.getElementById('ocourse').style.display==='block';
+const quizState = {};
+
+function buildStage(l, i, prefix){
+  const s = document.createElement('section');
+  s.className = 'stage';
+  s.id = prefix+i;
+  const head = `<div class="chip-mod"><span class="n">${l.mod}</span> ${l.tag()}</div><h2 class="lesson-t">${l.title()}</h2><p class="lesson-lead">${l.lead()}</p>`;
+  if(l.quiz){
+    s.innerHTML = `<div class="wrap">${head}
+      ${l.questions.map((qq,qi)=>`<div class="quiz" data-qi="${qi}">
+          <div class="q">${qi+1}. ${qq.q()}</div>
+          ${qq.opts().map((o,oi)=>`<button class="quiz-opt" onclick="answer(${i},${qi},${oi})">${o}</button>`).join('')}
+          <div class="quiz-fb" id="fb-${i}-${qi}"></div></div>`).join('')}
+      <div class="score" id="score-${i}"></div></div>`;
+  } else {
+    s.innerHTML = `<div class="wrap">${head}${l.mock?l.mock():''}${l.content()}</div>`;
+  }
+  return s;
+}
+function renderStaffStages(){
+  L.forEach((l,i)=>stagesEl.appendChild(buildStage(l,i,'stage')));
+  built = true;
+  Object.keys(quizState).forEach(k=>{ const [si,qi]=k.split('-').map(Number); paintAnswer(si,qi,quizState[k]); });
+  updateScore();
+}
+function showStage(i){
+  stagesEl.querySelectorAll('.stage').forEach(s=>s.classList.remove('on'));
+  document.getElementById('stage'+i).classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+  const total=L.length, t=UI[LANG];
+  document.getElementById('pbar').style.width=((i+1)/total*100)+'%';
+  document.getElementById('lcount').textContent=(i+1)+' / '+total;
+  document.getElementById('navMid').textContent = L[i].quiz ? t.finalCheck : (t.lesson+' '+(i+1));
+  document.getElementById('prevBtn').style.visibility = i===0?'hidden':'visible';
+  document.getElementById('nextBtn').innerHTML = i===total-1 ? `${t.finishBtn} ${svg(IC.check)}` : `${t.nextBtn} ${svg(ARROW_R,'flip')}`;
+}
+function hideAll(){ ['cover','course','ogate','ocourse'].forEach(id=>document.getElementById(id).style.display='none'); }
+function start(){
+  window._onFinish=false; hideAll();
+  document.getElementById('course').style.display='block';
+  idx=0; showStage(0);
+}
+function next(){ if(idx<L.length-1){ idx++; showStage(idx); } else finish(); }
+function prev(){ if(idx>0){ idx--; showStage(idx); } }
+function exitCourse(){ backToCover(); }
+function backToCover(){ location.reload(); }
+
+function answer(si, qi, oi){
+  const key=si+'-'+qi;
+  if(quizState[key]!==undefined) return;
+  quizState[key]=oi;
+  paintAnswer(si,qi,oi);
+  updateScore();
+}
+function paintAnswer(si,qi,oi){
+  const quiz=document.querySelector(`#stage${si} .quiz[data-qi="${qi}"]`);
+  if(!quiz) return;
+  const q=L[si].questions[qi];
+  quiz.querySelectorAll('.quiz-opt').forEach((o,i)=>{
+    if(i===q.correct) o.classList.add('correct');
+    if(i===oi && oi!==q.correct) o.classList.add('wrong');
+    o.style.pointerEvents='none';
+  });
+  const fb=document.getElementById('fb-'+si+'-'+qi);
+  if(oi===q.correct){ fb.className='quiz-fb show good'; fb.innerHTML='✓ '+q.good(); }
+  else { fb.className='quiz-fb show bad'; fb.innerHTML=q.bad(); }
+}
+function updateScore(){
+  const si=L.findIndex(l=>l.quiz); const qs=L[si].questions;
+  const answered=Object.keys(quizState).filter(k=>k.startsWith(si+'-'));
+  const el=document.getElementById('score-'+si);
+  if(!el) return;
+  if(answered.length===qs.length){
+    const right=answered.filter(k=>quizState[k]===qs[+k.split('-')[1]].correct).length;
+    el.textContent=`${UI[LANG].score}: ${right} / ${qs.length}`;
+  } else el.textContent='';
+}
+
+const RECAP = ()=>[
+  [tx('Available = new chats','متاح = محادثات جديدة'),tx('Turn it off for breaks. Keep the CRM open while working.','اقفله في البريك. وخلّي السيستم مفتوح وانت شغال.')],
+  [tx('Your clients stay yours','عملاءك بيفضلوا معاك'),tx('A returning client always comes back to you.','العميل الراجع دايماً بيرجعلك.')],
+  [tx('24 hours to reply','24 ساعة للرد'),tx('After that, wait for the client. WhatsApp can use a template.','بعدها استنى العميل. واتساب يقدر يستخدم قالب.')],
+  [tx('One private reply','رد خاص واحد'),tx('Per comment, within 7 days. TikTok: public only.','لكل تعليق، خلال 7 أيام. تيك توك: علني بس.')],
+  [tx('Fill the profile','املا الملف'),tx('Phone, city, type, interests, category, notes. No money.','التليفون، المدينة، النوع، الاهتمامات، التصنيف، الملاحظات. من غير فلوس.')],
+  [tx('Close finished chats','اقفل المحادثات اللي خلصت'),tx('It keeps the sharing fair and your list tidy.','بيخلّي التوزيع عادل وقايمتك منظمة.')]
+];
+function finish(){
+  hideAll();
+  const c=document.getElementById('cover'); c.style.display='grid';
+  c.innerHTML = `<div class="corner">
+      <div class="langtog"><button onclick="setLang('ar')" id="f-ar">AR</button><button onclick="setLang('en')" id="f-en">EN</button></div>
+      <button class="themetog" onclick="toggleTheme()" title="Theme"><svg id="f-theme-icon" viewBox="0 0 24 24" fill="none"></svg></button></div>
+    <div class="cover-in finish">
+      <div class="big">${svg(IC.check)}</div>
+      <h2>${tx("You're ready","انت جاهز")}</h2>
+      <p>${tx('You\'ve been through the whole system: signing in, taking chats, replying, comments, client profiles and mass messages.','خلّصت السيستم كله: الدخول، استقبال المحادثات، الرد، التعليقات، ملفات العملاء، والرسائل الجماعية.')}</p>
+      <div class="recap">${RECAP().map(r=>`<div class="recap-item"><b>${r[0]}</b>${r[1]}</div>`).join('')}</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+        <button class="cta" onclick="location.reload()">${tx('Restart the training','أعد التدريب')}</button>
+        <button class="cta alt" onclick="ownerGate()">${svg(IC.lock)} ${tx('Owner training','تدريب المالك')}</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--ink-faint);margin-top:14px;">${tx('Owner training is for the owner only and asks for the PIN.','تدريب المالك للمالك بس وبيطلب الرقم السري.')}</p>
+    </div>`;
+  window.scrollTo(0,0);
+  window._onFinish=true;
+  applyChrome(); applyThemeIcons();
+}
+
+/* ============ OWNER LESSONS ============ */
+const O = [];
+
+O.push({mod:'01',tag:()=>tx('Owner view','شاشة المالك'),title:()=>tx('What the owner sees','المالك بيشوف إيه'),
+ lead:()=>tx('You sign in the same way as the reps, but you see everything, and you get three extra settings pages.',
+  'بتسجل دخول بنفس طريقة المندوبين، بس بتشوف كل حاجة، وعندك تلات صفحات إعدادات زيادة.'),
+ mock:()=>frame(`<div class="crm">${sideNav('inbox',true)}<div class="grow">${hdr(null)}
+   ${row({name:tx('Hany Wahba','هاني وهبة'),p:'wa',pv:tx('How much is the 12 cm cornice?','الكرنيشة 12 سم بكام؟'),end:`<span class="chip c-gold">${tx('Ahmed','أحمد')}</span>`})}
+   ${row({name:'Sara Adel',p:'ig',pv:tx('Do you deliver to New Cairo?','بتوصلوا التجمع؟'),color:'#D6336C',end:`<span class="chip c-warn">${tx('Waiting','في الانتظار')}</span>`})}</div></div>`),
+ content:()=>steps(
+   tx('You see <b>every</b> chat and client, with the rep each one belongs to.','بتشوف <b>كل</b> المحادثات والعملاء، ومكتوب جنب كل واحد المندوب بتاعه.'),
+   tx('You have no Available switch: the owner <b>never</b> receives chats automatically.','مفيش عندك زرار «متاح»: المالك <b>عمره</b> ما بيستقبل محادثات أوتوماتيك.'),
+   tx('Extra pages: <b>Sales reps</b>, <b>Categories</b> and <b>WhatsApp templates</b>.','صفحات زيادة: <b>المندوبين</b>، <b>التصنيفات</b>، و<b>قوالب واتساب</b>.'))
+  + info('There is no money anywhere in the system: no prices, totals or payments. That was your decision, and it is built in.',
+     'مفيش فلوس في أي حتة في السيستم: لا أسعار ولا إجماليات ولا مدفوعات. ده كان قرارك، وهو متبني في السيستم.')
+});
+
+O.push({mod:'02',tag:()=>tx('Inbox control','التحكم في الرسائل'),title:()=>tx('Filtering and reassigning chats','فلترة المحادثات وتحويلها'),
+ lead:()=>tx('See any rep\'s chats, find the ones nobody has picked up yet, and move a chat to another rep.',
+  'شوف محادثات أي مندوب، لاقي المحادثات اللي محدش استلمها لسه، وحوّل محادثة لمندوب تاني.'),
+ mock:()=>frame(`<div class="bar"><span class="sel-box">${tx('All reps','كل المندوبين')}</span><span class="hint">→ ${tx('Waiting','في الانتظار')} · ${tx('Ahmed','أحمد')} · ${tx('Mona','منى')}</span></div>
+   <div class="bar" style="justify-content:space-between;background:var(--surface2);border-radius:12px;padding:10px 12px;"><b>Sara Adel ${ptag('ig')}</b>
+   <span class="spot" style="padding:5px 10px;"><span class="spot-tag">${tx('Reassign','تحويل')}</span><span class="sel-box">${tx('Mona','منى')}</span></span></div>`),
+ content:()=>steps(
+   tx('Use the <b>All reps</b> filter to see one rep\'s chats, or <b>Waiting</b> for chats nobody has taken yet.','استخدم فلتر <b>كل المندوبين</b> عشان تشوف محادثات مندوب واحد، أو <b>في الانتظار</b> للمحادثات اللي محدش خدها لسه.'),
+   tx('Inside a chat, use the rep list at the top to <b>move</b> it to another rep, or choose <b>Auto-assign</b> to let the system pick.','جوه المحادثة، استخدم قايمة المندوبين اللي فوق عشان <b>تحوّلها</b> لمندوب تاني، أو اختار <b>إسناد تلقائي</b> والسيستم يختار.'),
+   tx('Chats show as <b>Waiting</b> when no rep is Available. They are handed out as soon as someone turns Available.','المحادثات بتبقى <b>في الانتظار</b> لما مفيش مندوب متاح. وبتتوزع أول ما حد يبقى متاح.'))
+  + warn('<b>Simulate message</b> (the button next to Select) is for testing only. It creates a pretend client in the real system, so use it only when you want to test.',
+     '<b>محاكاة رسالة</b> (الزرار اللي جنب «تحديد») للتجربة بس. بيعمل عميل وهمي في السيستم الحقيقي، فاستخدمه بس لما تكون عايز تجرب.')
+});
+
+O.push({mod:'03',tag:()=>tx('Sales reps','المندوبين'),title:()=>tx('Adding and managing reps','إضافة المندوبين وإدارتهم'),
+ lead:()=>tx('You create every rep account yourself. Nobody can sign up on their own.','انت اللي بتعمل حساب كل مندوب بنفسك. محدش يقدر يسجّل لوحده.'),
+ mock:()=>frame(`<div class="bar"><span class="btn btn-gold">+ ${tx('Add rep','إضافة مندوب')}</span></div>
+   <div class="row" style="flex-wrap:wrap;"><div class="av">${tx('A','أ')}</div><div class="mid"><div class="nm">${tx('Ahmed Samir','أحمد سمير')} <span class="chip c-ok">${tx('Online','متصل')}</span> <span class="chip c-ok">${tx('Active','مفعّل')}</span></div><div class="pv" dir="ltr" style="text-align:start">ahmed@egyfox.com</div></div>
+   <div class="bar" style="margin:0;"><span class="tog"><span class="sw"></span>${tx('Receives even when offline','يستقبل حتى وهو غير متصل')}</span><span class="btn btn-ghost">${tx('Change password','تغيير كلمة المرور')}</span><span class="btn btn-red">${tx('Deactivate','إيقاف')}</span></div></div>`,'settings/reps'),
+ content:()=>steps(
+   tx('Press <b>Add rep</b>: full name, email and a password of at least <b>8 characters</b>. Give the rep their email and password.','دوس <b>إضافة مندوب</b>: الاسم بالكامل، الإيميل، وكلمة مرور <b>8 حروف على الأقل</b>. وادّي المندوب الإيميل وكلمة المرور.'),
+   tx('<b>Online / Offline</b> shows live who has the CRM open and is Available.','<b>متصل / غير متصل</b> بيوريك لايف مين فاتح السيستم ومتاح.'),
+   tx('<b>Receives even when offline</b>: turn on for a rep who should get new chats whenever their account is active, even with the CRM closed.','<b>يستقبل حتى وهو غير متصل</b>: شغّله للمندوب اللي لازم ياخد محادثات جديدة طول ما حسابه مفعّل، حتى لو السيستم مقفول عنده.'),
+   tx('<b>Change password</b> if a rep forgets theirs.','<b>تغيير كلمة المرور</b> لو مندوب نسي بتاعته.'),
+   tx('<b>Deactivate</b> a rep who leaves: they can no longer sign in and their open chats go back to the others. <b>Reactivate</b> brings them back.','<b>إيقاف</b> المندوب اللي ساب الشغل: مش هيقدر يدخل تاني ومحادثاته المفتوحة بترجع للباقيين. <b>تفعيل</b> بيرجّعه.'))
+  + rule('Deactivate, never share accounts. Each rep has their own login so you always know who said what to which client.',
+     'وقّف الحساب، ومتشاركش حسابات أبداً. كل مندوب ليه دخول خاص عشان تعرف دايماً مين قال إيه لأنهي عميل.')
+  + warn('If “Receives even when offline” is on for a rep, new chats can go to them even while they\'re asleep. Use it only for reps who check their phone all day.',
+     'لو «يستقبل حتى وهو غير متصل» شغال لمندوب، ممكن تروحله محادثات جديدة وهو نايم. استخدمه بس للمندوبين اللي بيبصوا على موبايلهم طول اليوم.')
+});
+
+O.push({mod:'04',tag:()=>tx('Categories','التصنيفات'),title:()=>tx('Client categories','تصنيفات العملاء'),
+ lead:()=>tx('Categories are the labels reps put on clients. You decide what they are.','التصنيفات هي العلامات اللي المندوبين بيحطوها على العملاء. انت اللي بتحددها.'),
+ mock:()=>frame(`<div class="bar"><span class="btn btn-gold">+ ${tx('Add category','إضافة تصنيف')}</span></div>
+   ${[[tx('Hot lead','عميل ساخن'),'#B4372C'],[tx('Interested','مهتم'),'#B9791A'],[tx('Showroom visit','زيارة المعرض'),'#2E7D5B'],[tx('Needs follow-up','محتاج متابعة'),'#3B6FD8'],[tx('Not interested','مش مهتم'),'#7D786F']].map((c,i)=>`<div class="row"><span style="width:14px;height:14px;border-radius:50%;background:${c[1]};flex:none;"></span><div class="mid"><div class="nm">${c[0]}</div></div><span class="hint">${tx('Order','الترتيب')} ${i+1}</span><span class="btn btn-ghost">${tx('Edit','تعديل')}</span></div>`).join('')}`,'settings/categories'),
+ content:()=>steps(
+   tx('<b>Add category</b>: a name, a colour and its order in the list.','<b>إضافة تصنيف</b>: اسم، لون، وترتيبه في القايمة.'),
+   tx('<b>Edit</b> to rename or recolour. The change shows everywhere at once.','<b>تعديل</b> عشان تغيّر الاسم أو اللون. التغيير بيظهر في كل حتة على طول.'),
+   tx('<b>Delete</b> a category you no longer need. Its clients simply become “No category”.','<b>حذف</b> التصنيف اللي مش محتاجه. عملاءه بيبقوا «بدون تصنيف» بس.'))
+  + tip('Keep the list short (5–7). Reps use categories more when the choice is easy.','خلّي القايمة قصيرة (5–7). المندوبين بيستخدموا التصنيفات أكتر لما الاختيار يبقى سهل.')
+});
+
+O.push({mod:'05',tag:()=>tx('WhatsApp templates','قوالب واتساب'),title:()=>tx('WhatsApp templates','قوالب واتساب'),
+ lead:()=>tx('WhatsApp lets you message a client after the 24 hours only with a template Meta has approved. You register those templates here.',
+  'واتساب بيسمحلك تبعت لعميل بعد الـ24 ساعة بس بقالب ميتا وافقت عليه. وانت بتسجّل القوالب دي هنا.'),
+ mock:()=>frame(`<div style="max-width:520px;margin:0 auto;">
+   ${field(tx('Template name (as in Meta)','اسم القالب (كما في Meta)'),'<span dir="ltr">showroom_offer</span>')}
+   <div class="two">${field(tx('Language','اللغة'),'ar')}<div class="fld"><div class="l">&nbsp;</div><span class="tog"><span class="cbox on">${svg(IC.check)}</span>${tx('Approved by Meta','معتمد من Meta')}</span></div></div>
+   ${field(tx('Template text ({{1}} = client name)','نص القالب ({{1}} = اسم العميل)'),tx('Hello {{1}}, our new cornice collection is in the showroom this week.','أهلاً {{1}}، تشكيلة الكرانيش الجديدة موجودة في المعرض الأسبوع ده.'))}
+   <div class="btn btn-gold" style="width:100%;">${tx('Add template','إضافة قالب')}</div></div>`,'settings/templates'),
+ content:()=>steps(
+   tx('Create the template in <b>Meta Business Manager</b> first and wait for approval.','اعمل القالب في <b>Meta Business Manager</b> الأول واستنى الموافقة.'),
+   tx('Add it here with <b>exactly the same name</b> and language as in Meta.','ضيفه هنا بـ<b>نفس الاسم بالظبط</b> ونفس اللغة اللي في ميتا.'),
+   tx('Copy the text; <b>{{1}}</b> is replaced with the client\'s name.','انسخ النص؛ <b>{{1}}</b> بيتبدل باسم العميل.'),
+   tx('Tick <b>Approved by Meta</b> once Meta accepts it. Only then can reps choose it in Mass message.','علّم على <b>معتمد من Meta</b> بعد ما ميتا توافق. ساعتها بس المندوبين يقدروا يختاروه في الرسالة الجماعية.'))
+  + warn('If the name doesn\'t match Meta exactly, WhatsApp rejects the message. Copy and paste it, don\'t retype it.','لو الاسم مش مطابق لميتا بالظبط، واتساب هيرفض الرسالة. انسخه والصقه، متكتبهوش من دماغك.')
+});
+
+O.push({mod:'06',tag:()=>tx('Duplicates','المكررات'),title:()=>tx('Reviewing possible duplicates','مراجعة المكررات المحتملة'),
+ lead:()=>tx('When two clients have the same name, you decide whether they are the same person.','لما يبقى فيه عميلين بنفس الاسم، انت اللي بتقرر هل هما نفس الشخص.'),
+ mock:()=>frame(`<div class="callout warn" style="margin:0;"><div class="ico">${svg(IC.warn)}</div><div class="txt"><span class="lbl">${tx('Possible duplicate','عميل مكرر محتمل')}</span>${tx('Same name as: <b>Hany Wahba</b> (whatsapp · 0100 123 4567)','نفس اسم: <b>هاني وهبة</b> (whatsapp · 0100 123 4567)')}
+   <div class="bar" style="margin:10px 0 0;"><span class="btn btn-gold">${tx('Same person','نفس الشخص')}</span><span class="btn btn-ghost">${tx('Not a duplicate','ليس مكرراً')}</span></div></div></div>`,'clients'),
+ content:()=>steps(
+   tx('On the <b>Clients</b> page, tick <b>Possible duplicates only</b> to see the list.','في صفحة <b>العملاء</b>، علّم على <b>المكررات المحتملة فقط</b> عشان تشوف القايمة.'),
+   tx('Open each one and compare phone, city and the chat.','افتح كل واحد وقارن التليفون والمدينة والمحادثة.'),
+   tx('<b>Same person</b>: the client moves to the rep who already had them, and the empty profile fields are filled from the old profile.','<b>نفس الشخص</b>: العميل بيروح للمندوب اللي كان معاه أصلاً، وخانات الملف الفاضية بتتملي من الملف القديم.'),
+   tx('<b>Not a duplicate</b>: the flag disappears and nothing else changes.','<b>ليس مكرراً</b>: العلامة بتختفي ومفيش حاجة تانية بتتغير.'))
+});
+
+O.push({mod:'07',tag:()=>tx('Overview','نظرة عامة'),title:()=>tx('The Overview page','صفحة النظرة العامة'),
+ lead:()=>tx('One screen that answers: is the team working, and how busy are we today?','شاشة واحدة بتجاوب: الفريق شغال، واحنا مشغولين قد إيه النهاردة؟'),
+ mock:()=>frame(`<div class="kpi-row">
+   <div class="kpi"><div class="v">4</div><div class="l">${tx('Active reps','مندوبين مفعّلين')}</div></div>
+   <div class="kpi"><div class="v">3</div><div class="l">${tx('Online now','متصلين الآن')}</div></div>
+   <div class="kpi"><div class="v">17</div><div class="l">${tx('New leads today','عملاء جدد اليوم')}</div></div>
+   <div class="kpi"><div class="v">26</div><div class="l">${tx('Open chats','محادثات مفتوحة')}</div></div></div>
+   <div style="margin-top:12px;">${row({name:tx('Ahmed Samir','أحمد سمير'),pv:'ahmed@egyfox.com',end:`<span class="chip c-ok">${tx('Online','متصل')}</span>`})}
+   ${row({name:tx('Mona Hassan','منى حسن'),pv:'mona@egyfox.com',color:'#8C6D3F',end:`<span class="chip c-off">${tx('Offline','غير متصل')}</span>`})}</div>`,'overview'),
+ content:()=>steps(
+   tx('<b>Online now</b> counts reps with the CRM open and the switch on. Someone who closed the page drops off within about 3 minutes.','<b>متصلين الآن</b> بيعد المندوبين اللي فاتحين السيستم والزرار شغال. اللي قفل الصفحة بيختفي خلال حوالي 3 دقايق.'),
+   tx('<b>New leads today</b> counts new clients since midnight; <b>Open chats</b> counts all unfinished chats.','<b>عملاء جدد اليوم</b> بيعد العملاء الجداد من نص الليل؛ و<b>محادثات مفتوحة</b> بيعد كل المحادثات اللي لسه ما خلصتش.'),
+   tx('<b>Rep status</b> lists every rep with Online / Offline.','<b>حالة المندوبين</b> فيها كل مندوب ومتصل / غير متصل.'))
+  + tip('If Open chats keeps growing while Online now is low, chats are waiting. Ask a rep to turn Available, or turn on “Receives even when offline” for someone.',
+     'لو «محادثات مفتوحة» بتزيد و«متصلين الآن» قليل، يبقى فيه محادثات مستنية. اطلب من مندوب يبقى متاح، أو شغّل «يستقبل حتى وهو غير متصل» لحد.')
+});
+
+let oidx = 0, oBuilt = false;
+const ostagesEl = document.getElementById('ostages');
+function ownerGate(){
+  window._onFinish=false; hideAll();
+  document.getElementById('ogate').style.display='grid';
+  document.getElementById('opin').value='';
+  document.getElementById('opinErr').textContent='';
+  applyChrome();
+  setTimeout(()=>document.getElementById('opin').focus(),60);
+}
+function checkOwnerPin(){
+  if(document.getElementById('opin').value.trim()===OWNER_PIN){ hideAll(); startOwner(); }
+  else { document.getElementById('opinErr').textContent=UI[LANG].wrongPin; document.getElementById('opin').value=''; }
+}
+function renderOwnerStages(){ O.forEach((l,i)=>ostagesEl.appendChild(buildStage(l,i,'ostage'))); oBuilt=true; }
+function startOwner(){
+  if(!oBuilt) renderOwnerStages();
+  document.getElementById('ocourse').style.display='block';
+  oidx=0; oShow(0);
+}
+function oShow(i){
+  ostagesEl.querySelectorAll('.stage').forEach(s=>s.classList.remove('on'));
+  document.getElementById('ostage'+i).classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+  const n=O.length, t=UI[LANG];
+  document.getElementById('opbar').style.width=((i+1)/n*100)+'%';
+  document.getElementById('olcount').textContent=(i+1)+' / '+n;
+  document.getElementById('onavMid').textContent=t.ownerLesson+' '+(i+1);
+  document.getElementById('oprevBtn').style.visibility = i===0?'hidden':'visible';
+  document.getElementById('onextBtn').innerHTML = i===n-1 ? `${t.doneBtn} ${svg(IC.check)}` : `${t.nextBtn} ${svg(ARROW_R,'flip')}`;
+}
+function oNext(){ if(oidx<O.length-1){ oidx++; oShow(oidx); } else backToCover(); }
+function oPrev(){ if(oidx>0){ oidx--; oShow(oidx); } }
+
+/* ============ INIT ============ */
+renderStaffStages();
+applyChrome();
+applyThemeIcons();
+</script>
+</body>
+</html>

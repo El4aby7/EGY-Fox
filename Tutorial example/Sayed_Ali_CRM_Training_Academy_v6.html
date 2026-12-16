@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sayed Ali CRM — Training Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0B0E15; --surface:#151A25; --surface2:#1B2231;
+    --ink:#EEF1F7; --ink-soft:#A2ABBE; --ink-faint:#727C90;
+    --line:#252C3B; --line-soft:#1E2431;
+    --blue:#4272FF; --blue-dark:#2E5AE0; --blue-tint:#1B2545;
+    --green:#34C98D; --green-tint:#12301F;
+    --amber:#E0A339; --amber-tint:#33260F;
+    --red:#F0687C; --red-tint:#341A21;
+    --violet:#9B7BE8; --violet-tint:#241C3D;
+    --barbg:rgba(11,14,21,.92); --barbg2:rgba(11,14,21,.94);
+    --disp:'Barlow Condensed',sans-serif; --body:'Inter',sans-serif;
+    --r:16px;
+  }
+  html[data-theme="light"]{
+    --bg:#F4F6FB; --surface:#FFFFFF; --surface2:#F0F2F8;
+    --ink:#151A25; --ink-soft:#565F73; --ink-faint:#8891A3;
+    --line:#E2E6F0; --line-soft:#ECEFF6;
+    --blue:#3560E8; --blue-dark:#2447C4; --blue-tint:#E7EDFF;
+    --green:#16A56A; --green-tint:#E4F8EF;
+    --amber:#C6871A; --amber-tint:#FCF1DD;
+    --red:#E44E67; --red-tint:#FCE6EA;
+    --violet:#7A5CD1; --violet-tint:#EFE9FB;
+    --barbg:rgba(244,246,251,.92); --barbg2:rgba(244,246,251,.94);
+  }
+  html[data-theme="light"] ::-webkit-scrollbar-thumb{background:#D2D8E6;border-color:var(--bg);}
+  html[data-theme="light"] .mock{box-shadow:0 18px 44px rgba(20,30,60,.10);}
+  html[data-theme="light"] .cover::before{opacity:.35;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:var(--body);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-thumb{background:#2C3546;border-radius:10px;border:3px solid var(--bg);}
+
+  /* ===== INTRO / COVER ===== */
+  .cover{min-height:100vh;display:grid;place-items:center;padding:30px;text-align:center;position:relative;overflow:hidden;}
+  .cover::before{content:'';position:absolute;top:-30%;left:50%;transform:translateX(-50%);width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,var(--blue-tint),transparent 65%);opacity:.5;}
+  .cover-in{position:relative;max-width:640px;}
+  .cover .logo{font-family:var(--disp);font-size:56px;font-weight:700;letter-spacing:2px;line-height:1;}
+  .cover .sub{font-size:13px;letter-spacing:5px;color:var(--ink-faint);text-transform:uppercase;margin-top:10px;}
+  .cover .rule{height:3px;width:60px;background:var(--blue);margin:22px auto;border-radius:3px;}
+  .cover h1{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:.5px;margin-bottom:14px;text-transform:uppercase;}
+  .cover p{font-size:16px;color:var(--ink-soft);line-height:1.7;margin-bottom:10px;}
+  .cover .meta{font-size:13px;color:var(--ink-faint);margin-top:8px;}
+  .cta{display:inline-flex;align-items:center;gap:10px;background:var(--blue);color:#fff;font-weight:700;font-size:16px;padding:16px 34px;border-radius:13px;margin-top:26px;transition:.2s;box-shadow:0 10px 30px rgba(66,114,255,.3);}
+  .cta:hover{background:var(--blue-dark);transform:translateY(-2px);}
+  .cta svg{width:20px;height:20px;}
+
+  /* ===== LESSON LAYOUT ===== */
+  .stage{display:none;min-height:100vh;}
+  .stage.on{display:block;animation:fade .4s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+
+  .topbar{position:sticky;top:0;z-index:50;background:var(--barbg);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:14px 22px;display:flex;align-items:center;gap:16px;}
+  .topbar .b{font-family:var(--disp);font-size:20px;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+  .topbar .b span{color:var(--blue);}
+  .progresswrap{flex:1;max-width:420px;height:8px;background:var(--line);border-radius:10px;overflow:hidden;margin:0 6px;}
+  .progressbar{height:100%;background:linear-gradient(90deg,var(--blue),var(--violet));border-radius:10px;transition:width .4s;width:0;}
+  .lessoncount{font-size:13px;color:var(--ink-faint);font-weight:600;white-space:nowrap;}
+  .exitbtn{font-size:13px;color:var(--ink-faint);border:1px solid var(--line);padding:7px 13px;border-radius:9px;}
+  .exitbtn:hover{color:var(--red);border-color:var(--red);}
+
+  .wrap{max-width:1080px;margin:0 auto;padding:30px 22px 130px;}
+
+  .chip-mod{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--blue);background:var(--blue-tint);padding:7px 14px;border-radius:20px;margin-bottom:18px;}
+  .chip-mod .n{background:var(--blue);color:#fff;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;}
+  h2.lesson-t{font-family:var(--disp);font-size:34px;font-weight:700;letter-spacing:.5px;line-height:1.1;margin-bottom:12px;text-transform:uppercase;}
+  .lesson-lead{font-size:17px;color:var(--ink-soft);line-height:1.7;margin-bottom:26px;max-width:760px;}
+
+  /* mock screen frame */
+  .mock{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.5);margin:22px 0;}
+  .mock-bar{background:var(--surface2);border-bottom:1px solid var(--line);padding:11px 16px;display:flex;align-items:center;gap:8px;}
+  .mock-bar .dot{width:11px;height:11px;border-radius:50%;}
+  .mock-bar .u{background:#F0687C;}.mock-bar .m{background:#E0A339;}.mock-bar .g{background:#34C98D;}
+  .mock-bar .url{margin-left:12px;font-size:12px;color:var(--ink-faint);background:var(--bg);padding:5px 12px;border-radius:7px;flex:1;}
+  .mock-body{padding:20px;position:relative;}
+
+  /* spotlighted element */
+  .spot{position:relative;border:2px solid var(--blue);border-radius:12px;padding:16px;background:var(--blue-tint);box-shadow:0 0 0 6px rgba(66,114,255,.12);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 6px rgba(66,114,255,.12);}50%{box-shadow:0 0 0 12px rgba(66,114,255,.05);}}
+  .spot-tag{position:absolute;top:-11px;left:16px;background:var(--blue);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:.5px;}
+
+  /* callout bubble */
+  .callout{display:flex;gap:14px;background:var(--surface2);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:12px;padding:16px 18px;margin:18px 0;}
+  .callout.tip{border-left-color:var(--green);}
+  .callout.warn{border-left-color:var(--amber);}
+  .callout.rule{border-left-color:var(--red);}
+  .callout .ico{width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;background:var(--blue-tint);color:var(--blue);}
+  .callout.tip .ico{background:var(--green-tint);color:var(--green);}
+  .callout.warn .ico{background:var(--amber-tint);color:var(--amber);}
+  .callout.rule .ico{background:var(--red-tint);color:var(--red);}
+  .callout .ico svg{width:18px;height:18px;}
+  .callout .txt{font-size:14.5px;line-height:1.65;color:var(--ink-soft);}
+  .callout .txt b{color:var(--ink);}
+  .callout .txt .lbl{display:block;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-bottom:3px;}
+  .callout.tip .lbl{color:var(--green);}.callout.warn .lbl{color:var(--amber);}.callout.rule .lbl{color:var(--red);}.callout .lbl{color:var(--blue);}
+
+  .steps{counter-reset:s;margin:20px 0;}
+  .step{display:flex;gap:14px;padding:13px 0;border-bottom:1px dashed var(--line);}
+  .step:last-child{border-bottom:none;}
+  .step .num{counter-increment:s;flex:none;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;}
+  .step .num::before{content:counter(s);}
+  .step .sc{font-size:15px;line-height:1.6;padding-top:3px;}
+  .step .sc b{color:var(--ink);}
+
+  /* mini-UI reusable bits */
+  .ui-side{background:#141926;border-radius:12px;padding:10px;width:200px;flex:none;}
+  .ui-nav{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;font-size:14px;color:var(--ink-soft);font-weight:500;}
+  .ui-nav.on{background:var(--blue);color:#fff;font-weight:600;}
+  .ui-nav svg{width:18px;height:18px;}
+  .ui-nav .badge{margin-left:auto;background:var(--red);color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:20px;}
+  .ui-nav.on .badge{background:rgba(255,255,255,.25);}
+
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+  .kpi{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px;}
+  .kpi .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;margin-bottom:10px;}
+  .kpi .ico svg{width:18px;height:18px;}
+  .kpi .v{font-family:var(--disp);font-size:26px;font-weight:700;line-height:1;}
+  .kpi .l{font-size:12px;color:var(--ink-soft);margin-top:4px;}
+
+  .lead-demo{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:13px 15px;display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;}
+  .lead-demo .sico{width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;}
+  .lead-demo .sico svg{width:18px;height:18px;}
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;}
+  .msg-bubble{font-size:13px;color:var(--ink-soft);background:var(--bg);border-radius:8px;padding:8px 11px;margin-top:6px;border-left:3px solid var(--line);}
+
+  .queue-demo{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;grid-template-columns:48px 1fr auto;gap:14px;align-items:center;margin-bottom:10px;}
+  .queue-demo.chair{border-color:var(--green);border-width:2px;}
+  .qpos{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-family:var(--disp);font-size:22px;font-weight:700;}
+  .qpos.wait{background:var(--amber-tint);color:var(--amber);}
+  .qpos.chair{background:var(--green-tint);color:var(--green);}
+
+  .stars{display:flex;gap:8px;justify-content:center;margin:14px 0;}
+  .stars svg{width:38px;height:38px;color:var(--amber);}
+
+  .btn-demo{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:13.5px;padding:9px 15px;border-radius:10px;}
+  .btn-blue{background:var(--blue);color:#fff;}
+  .btn-ghost{border:1px solid var(--line);color:var(--ink);}
+
+  /* quiz */
+  .quiz{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;margin:22px 0;}
+  .quiz h3{font-family:var(--disp);font-size:22px;font-weight:700;letter-spacing:.5px;margin-bottom:6px;text-transform:uppercase;}
+  .quiz .q{font-size:16px;color:var(--ink);margin:14px 0 14px;font-weight:600;}
+  .quiz-opt{display:block;width:100%;text-align:left;background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:14px 16px;font-size:14.5px;margin-bottom:10px;transition:.15s;color:var(--ink-soft);}
+  .quiz-opt:hover{border-color:var(--blue);color:var(--ink);}
+  .quiz-opt.correct{background:var(--green-tint);border-color:var(--green);color:#fff;}
+  .quiz-opt.wrong{background:var(--red-tint);border-color:var(--red);color:#fff;}
+  .quiz-fb{font-size:14px;margin-top:10px;padding:12px 14px;border-radius:10px;display:none;line-height:1.6;}
+  .quiz-fb.show{display:block;}
+  .quiz-fb.good{background:var(--green-tint);color:#8FE7C4;}
+  .quiz-fb.bad{background:var(--red-tint);color:#F5A9B4;}
+
+  /* nav footer */
+  .navbar{position:fixed;bottom:0;left:0;right:0;z-index:60;background:var(--barbg2);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:14px 22px;display:flex;align-items:center;gap:14px;justify-content:space-between;}
+  .navbar .side{display:flex;gap:10px;align-items:center;}
+  .nav-btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px;padding:12px 22px;border-radius:11px;transition:.15s;}
+  .nav-next{background:var(--blue);color:#fff;}
+  .nav-next:hover{background:var(--blue-dark);}
+  .nav-prev{border:1px solid var(--line);color:var(--ink-soft);}
+  .nav-prev:hover{color:var(--ink);border-color:var(--ink-faint);}
+  .nav-btn svg{width:17px;height:17px;}
+  .nav-mid{font-size:13px;color:var(--ink-faint);text-align:center;}
+
+  /* modules list on cover */
+  .mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:34px;text-align:left;}
+  .mod-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;}
+  .mod-card .mn{font-family:var(--disp);font-size:15px;color:var(--blue);font-weight:700;letter-spacing:.5px;}
+  .mod-card .mt{font-size:14px;font-weight:600;margin:5px 0 4px;}
+  .mod-card .md{font-size:12.5px;color:var(--ink-faint);line-height:1.5;}
+
+  /* finish screen */
+  .finish{text-align:center;padding:40px 20px;}
+  .finish .big{width:90px;height:90px;border-radius:50%;background:var(--green-tint);color:var(--green);display:grid;place-items:center;margin:0 auto 22px;}
+  .finish .big svg{width:46px;height:46px;}
+  .finish h2{font-family:var(--disp);font-size:40px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:12px;}
+  .finish p{font-size:16px;color:var(--ink-soft);line-height:1.7;max-width:520px;margin:0 auto 8px;}
+  .recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:30px auto;max-width:760px;text-align:left;}
+  .recap-item{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:13.5px;color:var(--ink-soft);line-height:1.5;}
+  .recap-item b{color:var(--ink);display:block;margin-bottom:3px;}
+
+  @media(max-width:720px){
+    .kpi-row{grid-template-columns:1fr 1fr;}
+    .mock-body .flexrow{flex-direction:column;}
+    .ui-side{width:100%;}
+    h2.lesson-t{font-size:27px;}
+    .cover .logo{font-size:42px;}
+    .cover h1{font-size:28px;}
+    .nav-btn{padding:11px 16px;font-size:13.5px;}
+  }
+
+  /* ===== RTL / ARABIC ===== */
+  [dir="rtl"] body,[dir="rtl"]{font-family:'Tajawal',var(--body);}
+  [dir="rtl"] .steps .step{flex-direction:row-reverse;text-align:right;}
+  [dir="rtl"] .callout{flex-direction:row-reverse;border-left:none;border-right:4px solid var(--blue);text-align:right;}
+  [dir="rtl"] .callout.tip{border-right-color:var(--green);}
+  [dir="rtl"] .callout.warn{border-right-color:var(--amber);}
+  [dir="rtl"] .callout.rule{border-right-color:var(--red);}
+  [dir="rtl"] .mods,[dir="rtl"] .recap{text-align:right;}
+  [dir="rtl"] .quiz-opt{text-align:right;}
+  [dir="rtl"] .spot-tag{left:auto;right:16px;}
+  [dir="rtl"] .lead-demo,[dir="rtl"] .queue-demo{direction:rtl;}
+  [dir="rtl"] .msg-bubble{border-left:none;border-right:3px solid var(--line);}
+  [dir="rtl"] .mock-bar .url{margin-left:0;margin-right:12px;}
+
+  /* language toggle */
+  .langtog{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex:none;}
+  .langtog button{padding:7px 13px;font-size:12.5px;font-weight:700;color:var(--ink-faint);}
+  .langtog button.on{background:var(--blue);color:#fff;}
+  .themetog{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--line);border-radius:9px;flex:none;color:var(--ink-faint);transition:.2s;}
+  .themetog:hover{color:var(--blue);border-color:var(--blue);}
+  .themetog svg{width:17px;height:17px;}
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<div class="cover" id="cover">
+  <div style="position:absolute;top:18px;left:18px;z-index:5;display:flex;gap:8px;align-items:center;">
+    <div class="langtog" id="coverLangTog">
+      <button onclick="setLang('ar')" id="cl-ar">AR</button><button onclick="setLang('en')" id="cl-en">EN</button>
+    </div>
+    <button class="themetog" onclick="toggleTheme()" id="cl-theme" title="Theme">
+      <svg id="cl-theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+    </button>
+  </div>
+  <div class="cover-in">
+    <div class="logo">SAYED ALI</div>
+    <div class="sub" data-i18n="sub">Barber Shop · CRM</div>
+    <div class="rule"></div>
+    <h1 data-i18n="coverTitle">Training Academy</h1>
+    <p data-i18n="coverP1">Welcome. This guided course teaches you the whole system — every screen, every button, step by step.</p>
+    <p class="meta" data-i18n="coverP2">Takes about 15 minutes · No real data is touched · You can restart any time</p>
+    <button class="cta" onclick="start()">
+      <span data-i18n="startBtn">Start the training</span>
+      <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="mods" id="modsList"></div>
+  </div>
+</div>
+
+<!-- ============ COURSE ============ -->
+<div id="course" style="display:none;">
+  <div class="topbar">
+    <div class="b">SAYED ALI <span data-i18n="topbarAcademy">· ACADEMY</span></div>
+    <div class="progresswrap"><div class="progressbar" id="pbar"></div></div>
+    <div class="lessoncount" id="lcount">1 / 12</div>
+    <div class="langtog"><button onclick="setLang('ar')" id="l-ar">AR</button><button onclick="setLang('en')" id="l-en">EN</button></div>
+    <button class="themetog" onclick="toggleTheme()" title="Theme">
+      <svg id="l-theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+    </button>
+    <button class="exitbtn" onclick="exitCourse()" data-i18n="exitBtn">Exit</button>
+  </div>
+
+  <div id="stages"></div>
+
+  <div class="navbar">
+    <div class="side"><button class="nav-btn nav-prev" onclick="prev()" id="prevBtn">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M19 12H5M11 6l-6 6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span data-i18n="backBtn">Back</span></button></div>
+    <div class="nav-mid" id="navMid">Lesson 1</div>
+    <div class="side"><button class="nav-btn nav-next" onclick="next()" id="nextBtn">
+      <span data-i18n="nextBtn">Next</span>
+      <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button></div>
+  </div>
+</div>
+
+<!-- ============ OWNER PIN GATE ============ -->
+<div class="cover" id="ogate" style="display:none;">
+  <div class="cover-in" style="max-width:440px;">
+    <div style="width:58px;height:58px;border-radius:16px;background:var(--violet-tint);color:var(--violet);display:grid;place-items:center;margin:0 auto 16px;"><svg viewBox="0 0 24 24" fill="none" style="width:28px;height:28px;"><rect x="4" y="10" width="16" height="11" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 018 0v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+    <h1 style="font-size:30px;" data-i18n="ogateTitle">Owner training</h1>
+    <p data-i18n="ogateP">This part is for the owner only. Enter the owner PIN to continue.</p>
+    <input id="opin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" style="width:180px;text-align:center;letter-spacing:8px;font-size:20px;padding:12px;border-radius:11px;background:var(--surface);border:1px solid var(--line);color:var(--ink);margin:18px auto 4px;display:block;outline:none;" onkeydown="if(event.key==='Enter')checkOwnerPin()" />
+    <div id="opinErr" style="color:var(--red);font-size:13px;height:18px;"></div>
+    <button class="cta" style="margin-top:8px;" onclick="checkOwnerPin()" data-i18n="unlockBtn">Unlock</button>
+    <div style="margin-top:16px;"><button class="exitbtn" onclick="ogateClose()" data-i18n="backBtn2">Back</button></div>
+  </div>
+</div>
+
+<!-- ============ OWNER COURSE ============ -->
+<div id="ocourse" style="display:none;">
+  <div class="topbar">
+    <div class="b">SAYED ALI <span data-i18n="topbarOwner">· OWNER</span></div>
+    <div class="progresswrap"><div class="progressbar" id="opbar"></div></div>
+    <div class="lessoncount" id="olcount">1 / 1</div>
+    <div class="langtog"><button onclick="setLang('ar')" id="ol-ar">AR</button><button onclick="setLang('en')" id="ol-en">EN</button></div>
+    <button class="themetog" onclick="toggleTheme()" title="Theme">
+      <svg id="ol-theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+    </button>
+    <button class="exitbtn" onclick="oExit()" data-i18n="exitBtn2">Exit</button>
+  </div>
+  <div id="ostages"></div>
+  <div class="navbar">
+    <div class="side"><button class="nav-btn nav-prev" onclick="oPrev()" id="oprevBtn">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M19 12H5M11 6l-6 6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back</button></div>
+    <div class="nav-mid" id="onavMid">Owner lesson 1</div>
+    <div class="side"><button class="nav-btn nav-next" onclick="oNext()" id="onextBtn">
+      Next
+      <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button></div>
+  </div>
+</div>
+
+<script>
+/* ============ I18N — UI CHROME ============ */
+const UI = {
+ en:{sub:'Barber Shop · CRM', coverTitle:'Training Academy',
+  coverP1:'Welcome. This guided course teaches you the whole system — every screen, every button, step by step.',
+  coverP2:'Takes about 15 minutes · No real data is touched · You can restart any time',
+  startBtn:'Start the training', topbarAcademy:'· ACADEMY', exitBtn:'Exit', backBtn:'Back', nextBtn:'Next', doneBtn:'Done',
+  ogateTitle:'Owner training', ogateP:'This part is for the owner only. Enter the owner PIN to continue.',
+  unlockBtn:'Unlock', backBtn2:'Back', wrongPin:'Wrong PIN — try again',
+  topbarOwner:'· OWNER', exitBtn2:'Exit', ownerLesson:'Owner lesson',
+  mods:[['01','Logging in','Getting into the system'],['02','The Dashboard','Reading the shop at a glance'],
+   ['03','Leads','Messages from customers & hot leads'],['04','Check-in & Queue','The heart of the daily work'],
+   ['05','Checkout & Rating','Closing a visit and the 5 stars'],['06','Clients','Profiles, history & returning customers'],
+   ['07','Bookings','Appointments and no-shows'],['08','Search','Finding anyone, any way']]
+ },
+ ar:{sub:'صالون سيد علي · نظام إدارة', coverTitle:'تدريب سيستم إدارة العملاء',
+  coverP1:'أهلاً بك. هذا الكورس يعلّمك النظام كله خطوة بخطوة — كل شاشة، وكل زرار.',
+  coverP2:'يستغرق حوالي 15 دقيقة · مفيش بيانات حقيقية بتتغير · تقدر تعيده أي وقت',
+  startBtn:'ابدأ التدريب', topbarAcademy:'· أكاديمية', exitBtn:'خروج', backBtn:'السابق', nextBtn:'التالي', doneBtn:'تم',
+  ogateTitle:'تدريب صاحب المحل', ogateP:'هذا الجزء لصاحب المحل فقط. ادخل الرقم السري للمتابعة.',
+  unlockBtn:'فتح', backBtn2:'رجوع', wrongPin:'رقم سري خطأ — حاول تاني',
+  topbarOwner:'· صاحب المحل', exitBtn2:'خروج', ownerLesson:'درس صاحب المحل',
+  mods:[['01','تسجيل الدخول','الدخول إلى النظام'],['02','الشاشة الرئيسية','قراءة حالة المحل بسرعة'],
+   ['03','العملاء المحتملين','رسائل العملاء والعملاء المهمين'],['04','تسجيل الدخول والطابور','قلب شغل اليوم'],
+   ['05','الدفع والتقييم','إغلاق الزيارة والنجوم الخمسة'],['06','العملاء','الملفات، السجل، والعملاء الدائمين'],
+   ['07','الحجوزات','المواعيد والغياب'],['08','البحث','إيجاد أي حد بأي طريقة']]
+ }
+};
+let LANG = 'ar';
+function applyChrome(){
+  const t = UI[LANG];
+  document.documentElement.lang = LANG; document.documentElement.dir = LANG==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key = el.getAttribute('data-i18n');
+    if(t[key]!==undefined) el.textContent = t[key];
+  });
+  ['cl','l','ol'].forEach(p=>{
+    const a=document.getElementById(p+'-ar'), e=document.getElementById(p+'-en');
+    if(a&&e){ a.classList.toggle('on',LANG==='ar'); e.classList.toggle('on',LANG==='en'); }
+  });
+  const mods=document.getElementById('modsList');
+  if(mods){ mods.innerHTML = t.mods.map(m=>`<div class="mod-card"><div class="mn">${m[0]}</div><div class="mt">${m[1]}</div><div class="md">${m[2]}</div></div>`).join(''); }
+}
+function setLang(lang){
+  LANG = lang;
+  applyChrome();
+  if(window._onFinish){ finish(); return; }
+  if(built){ stagesEl.innerHTML=''; built=false; renderStaffStages(); showStage(idx); }
+  if(oBuilt){ ostagesEl.innerHTML=''; oBuilt=false; renderOwnerStages(); oShow(oidx); }
+}
+
+/* ============ THEME (light / dark) ============ */
+const SUN_ICON='<circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
+const MOON_ICON='<path d="M20.5 14.5A8.5 8.5 0 019.5 3.5 8.5 8.5 0 1020.5 14.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>';
+function applyThemeIcons(){
+  const theme=document.documentElement.getAttribute('data-theme')||'light';
+  const icon = theme==='light' ? MOON_ICON : SUN_ICON;
+  ['cl-theme-icon','l-theme-icon','ol-theme-icon'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.innerHTML=icon;
+  });
+}
+function setTheme(theme){
+  document.documentElement.setAttribute('data-theme', theme);
+  try{ localStorage.setItem('sa_academy_theme', theme); }catch(e){}
+  applyThemeIcons();
+}
+function toggleTheme(){
+  const cur=document.documentElement.getAttribute('data-theme')||'light';
+  setTheme(cur==='light' ? 'dark' : 'light');
+}
+(function initTheme(){
+  let saved='light';
+  try{ saved=localStorage.getItem('sa_academy_theme')||'light'; }catch(e){}
+  document.documentElement.setAttribute('data-theme', saved);
+})();
+
+/* ============ ICON SET ============ */
+const IC = {
+  dash:'<rect x="3" y="3" width="7" height="9" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="3" width="7" height="5" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="12" width="7" height="9" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="16" width="7" height="5" rx="1.5" stroke="currentColor" stroke-width="1.7"/>',
+  chat:'<path d="M21 11.5a8.4 8.4 0 01-8.5 8.5 8.5 8.5 0 01-3.6-.8L3 21l1.9-5.3A8.4 8.4 0 014 11.5 8.5 8.5 0 0112.5 3 8.4 8.4 0 0121 11.5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+  chair:'<path d="M7 3h10a1 1 0 011 1v6a2 2 0 01-2 2H8a2 2 0 01-2-2V4a1 1 0 011-1z" stroke="currentColor" stroke-width="1.6"/><path d="M6 12v3a2 2 0 002 2h8a2 2 0 002-2v-3M9 17v4M15 17v4M7 21h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+  cal:'<rect x="3" y="4.5" width="18" height="16" rx="2.2" stroke="currentColor" stroke-width="1.7"/><path d="M3 9h18M8 2.5v4M16 2.5v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+  people:'<circle cx="9" cy="7.5" r="3.3" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 20c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+  wa:'<path d="M12 3a8.5 8.5 0 00-7.3 12.8L3 21l5.4-1.6A8.5 8.5 0 1012 3z" stroke="currentColor" stroke-width="1.6"/>',
+  call:'<path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3 19.5 19.5 0 01-6-6 19.8 19.8 0 01-3-8.7A2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z" stroke="currentColor" stroke-width="1.6"/>',
+  flame:'<path d="M12 2s5 4 5 9a5 5 0 01-10 0c0-1.5.5-2.8 1.2-3.8C9 9 9.5 10 10.5 10c.8 0 1-1 .5-2.5C10.5 5.5 12 2 12 2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
+  star:'<path d="M12 2l3 6.3 6.9.9-5 4.8 1.2 6.8L12 17.8 5.9 20.8 7 14l-5-4.8 6.9-.9z" fill="currentColor"/>',
+  search:'<circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M21 21l-4.3-4.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  lock:'<rect x="4" y="10" width="16" height="11" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 018 0v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  tip:'<path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.2 1 2.5h6c0-1.3.3-1.8 1-2.5A6 6 0 0012 3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+  warn:'<path d="M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 001.7 3h16.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+  info:'<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  check:'<path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  plus:'<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+};
+const svg=(p,cls='')=>`<svg viewBox="0 0 24 24" fill="none" ${cls?`class="${cls}"`:''}>${p}</svg>`;
+
+/* reusable callouts — lang explicit so both versions can be pre-built */
+const LBL = {en:{tip:'Tip',warn:'Watch out',rule:'Golden rule',info:'Good to know'}, ar:{tip:'نصيحة',warn:'انتبه',rule:'قاعدة أساسية',info:'يهمك تعرف'}};
+const tip = (t,lang='en')=>`<div class="callout tip"><div class="ico">${svg(IC.tip)}</div><div class="txt"><span class="lbl">${LBL[lang].tip}</span>${t}</div></div>`;
+const warn= (t,lang='en')=>`<div class="callout warn"><div class="ico">${svg(IC.warn)}</div><div class="txt"><span class="lbl">${LBL[lang].warn}</span>${t}</div></div>`;
+const rule= (t,lang='en')=>`<div class="callout rule"><div class="ico">${svg(IC.warn)}</div><div class="txt"><span class="lbl">${LBL[lang].rule}</span>${t}</div></div>`;
+const info= (t,lang='en')=>`<div class="callout"><div class="ico">${svg(IC.info)}</div><div class="txt"><span class="lbl">${LBL[lang].info}</span>${t}</div></div>`;
+
+const mockFrame=(inner,url='sayedalibarbershop.com/crm')=>`
+  <div class="mock"><div class="mock-bar"><span class="dot u"></span><span class="dot m"></span><span class="dot g"></span><span class="url">${url}</span></div>
+  <div class="mock-body">${inner}</div></div>`;
+
+/* ============ LESSONS ============ */
+const L = [];
+
+/* 0 — LOGIN */
+L.push({mod:'01',tag:{en:'Getting in',ar:'الدخول'},title:{en:'Logging into the system',ar:'تسجيل الدخول إلى النظام'},
+ lead:{en:'Everything starts at one web address. The whole shop shares one login — you don\'t each need your own.',
+  ar:'كل حاجة بتبدأ من عنوان واحد على الإنترنت. المحل كله بيستخدم تسجيل دخول واحد — مش لازم كل واحد يكون له حساب.'},
+ mock:{
+  en: mockFrame(`
+    <div style="max-width:340px;margin:0 auto;text-align:center;padding:14px 0;">
+      <div style="font-family:var(--disp);font-size:26px;font-weight:700;letter-spacing:1px;">SAYED ALI</div>
+      <div style="font-size:11px;letter-spacing:3px;color:var(--ink-faint);text-transform:uppercase;margin:4px 0 20px;">Barber Shop · CRM</div>
+      <div class="spot" style="text-align:left;">
+        <div class="spot-tag">Type here</div>
+        <div style="font-size:12px;color:var(--ink-soft);margin-bottom:5px;">Username</div>
+        <div style="background:var(--bg);border-radius:8px;padding:11px;font-size:14px;">owner</div>
+        <div style="font-size:12px;color:var(--ink-soft);margin:12px 0 5px;">Password</div>
+        <div style="background:var(--bg);border-radius:8px;padding:11px;font-size:14px;">••••••••••••</div>
+      </div>
+      <div class="btn-demo btn-blue" style="width:100%;justify-content:center;margin-top:16px;">Log In</div>
+    </div>`),
+  ar: mockFrame(`
+    <div style="max-width:340px;margin:0 auto;text-align:center;padding:14px 0;">
+      <div style="font-family:var(--disp);font-size:26px;font-weight:700;letter-spacing:1px;">SAYED ALI</div>
+      <div style="font-size:11px;letter-spacing:3px;color:var(--ink-faint);margin:4px 0 20px;">صالون سيد علي · نظام إدارة</div>
+      <div class="spot" style="text-align:right;">
+        <div class="spot-tag">اكتب هنا</div>
+        <div style="font-size:12px;color:var(--ink-soft);margin-bottom:5px;">اسم المستخدم</div>
+        <div style="background:var(--bg);border-radius:8px;padding:11px;font-size:14px;">owner</div>
+        <div style="font-size:12px;color:var(--ink-soft);margin:12px 0 5px;">كلمة المرور</div>
+        <div style="background:var(--bg);border-radius:8px;padding:11px;font-size:14px;">••••••••••••</div>
+      </div>
+      <div class="btn-demo btn-blue" style="width:100%;justify-content:center;margin-top:16px;">تسجيل الدخول</div>
+    </div>`)
+ },
+ content:{
+  en: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">Open <b>sayedalibarbershop.com/crm</b> in any browser.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Type the shop <b>username and password</b> (the reception team knows these).</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Press <b>Log In</b>. You land in <b>Staff view</b> — the everyday working screen.</div></div>
+    </div>`
+   + info('The system remembers you\'re logged in. If you close the browser and come back, you may need to log in again — that\'s normal and keeps the shop\'s data safe.')
+   + rule('Never share the login outside the shop. Anyone with it can see every customer\'s number and history.'),
+  ar: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">افتح <b>sayedalibarbershop.com/crm</b> في أي متصفح.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">اكتب <b>اسم المستخدم وكلمة المرور</b> بتاعة المحل (فريق الاستقبال عارفهم).</div></div>
+      <div class="step"><div class="num"></div><div class="sc">اضغط <b>تسجيل الدخول</b>. هتوصل لـ<b>شاشة الموظفين</b> — شاشة الشغل اليومي.</div></div>
+    </div>`
+   + info('النظام بيفتكر إنك داخل. لو قفلت المتصفح ورجعت تاني، ممكن تحتاج تسجل دخول تاني — ده طبيعي وبيحافظ على أمان بيانات المحل.', 'ar')
+   + rule('متشاركش تسجيل الدخول برة المحل خالص. أي حد معاه ده يقدر يشوف رقم وسجل أي عميل.', 'ar')
+ }
+});
+
+/* 1 — TABLET / STATION */
+L.push({mod:'01',tag:{en:'Getting in',ar:'الدخول'},title:{en:'Which tablet are you?',ar:'تابلت مين؟'},
+ lead:{en:'Every tablet in the shop is one station. Pick yours — the owner sees what each station did.',
+  ar:'كل تابلت في المحل بيشتغل كمحطة. اختار محطتك — وصاحب المحل بيشوف كل محطة عملت إيه.'},
+ mock:{
+  en: mockFrame(`
+    <div style="max-width:340px;margin:0 auto;text-align:center;padding:6px 0;">
+      <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:14px;">
+        <span style="background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:5px 11px;border-radius:6px;">First floor</span>
+        <div class="btn-demo btn-blue">Check in +</div>
+      </div>
+      <div class="spot"><div class="spot-tag">Pick yours</div>
+        <div style="font-family:var(--disp);font-size:22px;font-weight:700;margin-bottom:12px;">Which tablet?</div>
+        <div class="btn-demo btn-blue" style="width:100%;justify-content:center;margin-bottom:8px;">First floor</div>
+        <div class="btn-demo btn-blue" style="width:100%;justify-content:center;margin-bottom:8px;">Second floor</div>
+        <div class="btn-demo btn-blue" style="width:100%;justify-content:center;">Cashier</div>
+      </div>
+    </div>`),
+  ar: mockFrame(`
+    <div style="max-width:340px;margin:0 auto;text-align:center;padding:6px 0;">
+      <div style="display:flex;justify-content:flex-start;align-items:center;gap:8px;margin-bottom:14px;">
+        <div class="btn-demo btn-blue">تسجيل دخول +</div>
+        <span style="background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:5px 11px;border-radius:6px;">الدور الأول</span>
+      </div>
+      <div class="spot"><div class="spot-tag">اختار محطتك</div>
+        <div style="font-family:var(--disp);font-size:22px;font-weight:700;margin-bottom:12px;">تابلت مين؟</div>
+        <div class="btn-demo btn-blue" style="width:100%;justify-content:center;margin-bottom:8px;">الدور الأول</div>
+        <div class="btn-demo btn-blue" style="width:100%;justify-content:center;margin-bottom:8px;">الدور الثاني</div>
+        <div class="btn-demo btn-blue" style="width:100%;justify-content:center;">الكاشير</div>
+      </div>
+    </div>`)
+ },
+ content:{
+  en: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">Right after you log in, a window asks <b>Which tablet?</b> Press <b>First floor</b>, <b>Second floor</b>, or <b>Cashier</b>.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Your choice shows as a <b>red tag next to the Check-in button</b> — it stays there on every screen, so you always know which tablet this is.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">The question appears <b>every time the system opens</b>. Pressed the wrong one? Tap the <b>red tag</b> to change it. The <b>X</b> closes the window and keeps your current choice.</div></div>
+      <div class="step"><div class="num"></div><div class="sc"><b>First floor and Second floor</b> tablets do the daily work — check-in, queue, bookings, leads, clients — but <b>cannot check out</b>.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">The <b>Cashier</b> tablet does <b>only checkout</b>. Press anything else and a message tells you that you are the cashier.</div></div>
+    </div>`
+   + rule('Pick the right tablet. Everything you do is counted under it in the owner\'s tablet reports.'),
+  ar: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">أول ما تسجل دخول، هتظهر نافذة <b>تابلت مين؟</b> دوس على <b>الدور الأول</b> أو <b>الدور الثاني</b> أو <b>الكاشير</b>.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">اختيارك بيظهر <b>علامة حمرا جنب زرار تسجيل الدخول</b> — بتفضل ظاهرة في كل الشاشات، فتعرف دايمًا ده تابلت مين.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">السؤال بيظهر <b>كل مرة النظام بيتفتح</b>. دوست على غلط؟ دوس على <b>العلامة الحمرا</b> وغيّر. زرار <b>X</b> بيقفل النافذة ويسيب اختيارك الحالي.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">تابلتات <b>الدور الأول والدور الثاني</b> بتعمل الشغل اليومي — تسجيل دخول، طابور، حجوزات، عملاء محتملين، عملاء — بس <b>مش بتعمل دفع</b>.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">تابلت <b>الكاشير</b> بيعمل <b>الدفع بس</b>. تدوس على أي حاجة تانية، تظهر رسالة بتقولك إنك الكاشير.</div></div>
+    </div>`
+   + rule('اختار التابلت الصح. كل حاجة بتعملها بتتحسب عليه في تقارير التابلتات بتاعة صاحب المحل.', 'ar')
+ }
+});
+
+/* 2 — DASHBOARD */
+L.push({mod:'02',tag:{en:'The Dashboard',ar:'الشاشة الرئيسية'},title:{en:'Reading the shop at a glance',ar:'قراءة حالة المحل بسرعة'},
+ lead:{en:'The Dashboard is the first thing you see. It answers one question fast: what needs my attention right now?',
+  ar:'الشاشة الرئيسية هي أول حاجة بتشوفها. بتجاوب على سؤال واحد بسرعة: إيه اللي محتاج اهتمامي دلوقتي؟'},
+ mock:{
+  en: mockFrame(`
+    <div class="spot"><div class="spot-tag">The 4 counters</div>
+      <div class="kpi-row">
+        <div class="kpi"><div class="ico" style="background:var(--green-tint);color:var(--green);">${svg(IC.chair)}</div><div class="v">2</div><div class="l">In the shop now</div></div>
+        <div class="kpi"><div class="ico" style="background:var(--blue-tint);color:var(--blue);">${svg(IC.cal)}</div><div class="v">3</div><div class="l">Today's bookings</div></div>
+        <div class="kpi"><div class="ico" style="background:var(--violet-tint);color:var(--violet);">${svg(IC.chat)}</div><div class="v">5</div><div class="l">Unhandled leads</div></div>
+        <div class="kpi"><div class="ico" style="background:var(--amber-tint);color:var(--amber);">${svg(IC.people)}</div><div class="v">42</div><div class="l">Total clients</div></div>
+      </div>
+    </div>`),
+  ar: mockFrame(`
+    <div class="spot"><div class="spot-tag">العدادات الأربعة</div>
+      <div class="kpi-row">
+        <div class="kpi"><div class="ico" style="background:var(--green-tint);color:var(--green);">${svg(IC.chair)}</div><div class="v">2</div><div class="l">في المحل دلوقتي</div></div>
+        <div class="kpi"><div class="ico" style="background:var(--blue-tint);color:var(--blue);">${svg(IC.cal)}</div><div class="v">3</div><div class="l">حجوزات النهاردة</div></div>
+        <div class="kpi"><div class="ico" style="background:var(--violet-tint);color:var(--violet);">${svg(IC.chat)}</div><div class="v">5</div><div class="l">عملاء محتملين لسه</div></div>
+        <div class="kpi"><div class="ico" style="background:var(--amber-tint);color:var(--amber);">${svg(IC.people)}</div><div class="v">42</div><div class="l">إجمالي العملاء</div></div>
+      </div>
+    </div>`)
+ },
+ content:{
+  en: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc"><b>In the shop now</b> — how many customers are physically in the shop, waiting or in the chair.</div></div>
+      <div class="step"><div class="num"></div><div class="sc"><b>Today's bookings</b> — appointments still expected today.</div></div>
+      <div class="step"><div class="num"></div><div class="sc"><b>Unhandled leads</b> — messages nobody has dealt with yet.</div></div>
+      <div class="step"><div class="num"></div><div class="sc"><b>Total clients</b> — everyone who has ever visited and been checked out.</div></div>
+    </div>`
+   + tip('Every counter is a button. Tap <b>In the shop now</b> and it jumps you straight to the live queue.')
+   + info('Below the counters is <b>"Booked — not arrived yet"</b>: today\'s customers who have a booking but haven\'t walked in. When they all arrive, it clears.'),
+  ar: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc"><b>في المحل دلوقتي</b> — عدد العملاء الموجودين فعليًا في المحل، سواء واقفين أو قاعدين.</div></div>
+      <div class="step"><div class="num"></div><div class="sc"><b>حجوزات النهاردة</b> — مواعيد لسه متوقع تيجي النهاردة.</div></div>
+      <div class="step"><div class="num"></div><div class="sc"><b>عملاء محتملين لسه</b> — رسائل محدش رد عليها لسه.</div></div>
+      <div class="step"><div class="num"></div><div class="sc"><b>إجمالي العملاء</b> — كل حد زار المحل وخلّص زيارته قبل كده.</div></div>
+    </div>`
+   + tip('كل عداد هو زرار. دوس على <b>في المحل دلوقتي</b> وهيوديك على طول لصفحة الانتظار الحية.', 'ar')
+   + info('تحت العدادات فيه <b>"محجوز — لسه ما وصلش"</b>: عملاء النهاردة اللي عندهم حجز بس لسه ما دخلوش المحل. لما كلهم يوصلوا، القايمة تفضى.', 'ar')
+ }
+});
+
+/* 3 — LEADS */
+L.push({mod:'03',tag:{en:'Leads',ar:'العملاء المحتملين'},title:{en:'Leads are messages, not customers',ar:'العميل المحتمل رسالة، مش عميل فعلي'},
+ lead:{en:'A lead is anyone who reached out — on WhatsApp, by phone, from the website. This is the single most important idea in the whole system.',
+  ar:'العميل المحتمل هو أي حد تواصل معاك — على واتساب، تليفون، أو من الموقع. ده أهم مفهوم في النظام كله.'},
+ mock:{
+  en: mockFrame(`
+    <div class="lead-demo"><div class="sico" style="background:var(--green-tint);color:var(--green);">${svg(IC.wa)}</div>
+      <div style="flex:1;"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><b style="font-size:14px;">0100 774 2213</b>
+        <span class="chip" style="background:var(--green-tint);color:var(--green);">${svg(IC.wa)} WhatsApp</span></div>
+        <div class="msg-bubble">How much is a haircut?</div></div>
+      <div style="font-size:11px;color:var(--ink-faint);">12 min ago</div></div>
+    <div class="lead-demo"><div class="sico" style="background:var(--violet-tint);color:var(--violet);">${svg(IC.call)}</div>
+      <div style="flex:1;"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><b style="font-size:14px;">Tarek Nabil</b>
+        <span class="chip" style="background:var(--violet-tint);color:var(--violet);">${svg(IC.call)} Phone call</span></div>
+        <div class="msg-bubble">Asked about beard styling prices</div></div>
+      <div style="font-size:11px;color:var(--ink-faint);">Yesterday</div></div>`),
+  ar: mockFrame(`
+    <div class="lead-demo"><div class="sico" style="background:var(--green-tint);color:var(--green);">${svg(IC.wa)}</div>
+      <div style="flex:1;"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><b style="font-size:14px;">0100 774 2213</b>
+        <span class="chip" style="background:var(--green-tint);color:var(--green);">${svg(IC.wa)} واتساب</span></div>
+        <div class="msg-bubble">الحلاقة بكام؟</div></div>
+      <div style="font-size:11px;color:var(--ink-faint);">من 12 دقيقة</div></div>
+    <div class="lead-demo"><div class="sico" style="background:var(--violet-tint);color:var(--violet);">${svg(IC.call)}</div>
+      <div style="flex:1;"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><b style="font-size:14px;">طارق نبيل</b>
+        <span class="chip" style="background:var(--violet-tint);color:var(--violet);">${svg(IC.call)} مكالمة</span></div>
+        <div class="msg-bubble">سأل عن أسعار تصفيف الدقن</div></div>
+      <div style="font-size:11px;color:var(--ink-faint);">امبارح</div></div>`)
+ },
+ content:{
+  en: rule('A lead is <b>NOT</b> a client. If 100 people message you, you do NOT get 100 profiles. A profile is only created when someone <b>physically walks into the shop</b>. This keeps the system clean.')
+   + `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">Each lead shows <b>who</b>, <b>how they reached you</b>, and <b>what they said</b>.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Use the tabs — <b>All · WhatsApp · Hot leads · Phone call · Following up</b> — to filter.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">When you\'ve dealt with a lead, you can delete it. It never becomes a profile on its own.</div></div>
+    </div>`,
+  ar: rule('العميل المحتمل <b>مش</b> عميل فعلي. لو 100 حد بعتولك رسالة، معناهاش إنك هتاخد 100 ملف عميل. الملف بيتعمل بس لما حد <b>يدخل المحل فعليًا</b>. ده بيخلي النظام نضيف.', 'ar')
+   + `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">كل عميل محتمل بيوريك <b>مين</b>، <b>وصلك ازاي</b>، و<b>قال إيه</b>.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">استخدم التابات — <b>الكل · واتساب · عملاء مهمين · مكالمة · بتابع معاه</b> — عشان تفلتر.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">لما تخلّص من عميل محتمل، تقدر تمسحه. مش هيتحول لملف عميل لوحده.</div></div>
+    </div>`
+ }
+});
+
+/* 4 — HOT LEADS */
+L.push({mod:'03',tag:{en:'Leads',ar:'العملاء المحتملين'},title:{en:'Flagging a hot lead',ar:'علّم عميل مهم'},
+ lead:{en:'Some messages matter more — a customer asking about several packages, a big booking. Flag them so they never get lost.',
+  ar:'بعض الرسائل بتبقى أهم — عميل بيسأل عن باقات كتير، أو حجز كبير. علّمهم عشان محدش ينساهم.'},
+ mock:{
+  en: mockFrame(`
+    <div class="lead-demo" style="border:2px solid var(--red);">
+      <div class="sico" style="background:var(--violet-tint);color:var(--violet);">${svg(IC.chat)}</div>
+      <div style="flex:1;"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><b style="font-size:14px;">Youssef Adel</b>
+        <span class="chip" style="background:var(--red-tint);color:var(--red);">${svg(IC.flame)} Hot lead</span></div>
+        <div class="msg-bubble" style="border-left-color:var(--red);">Booking request — Spa + haircut, Saturday 3PM</div>
+        <div style="font-size:12px;color:var(--red);font-weight:600;margin-top:8px;display:flex;gap:6px;align-items:center;">${svg(IC.warn,'','')} <span>Wants 4 packages for him and his brothers</span></div>
+        <div class="spot" style="margin-top:10px;padding:8px;"><div class="spot-tag">Flag buttons</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="btn-demo" style="background:var(--red);color:#fff;font-size:11px;padding:5px 9px;">Mark hot</span>
+            <span class="btn-demo" style="background:var(--blue);color:#fff;font-size:11px;padding:5px 9px;">Following up</span>
+            <span class="btn-demo" style="background:var(--green);color:#fff;font-size:11px;padding:5px 9px;">Mark in today\'s bookings</span>
+            <span class="btn-demo btn-ghost" style="font-size:11px;padding:5px 9px;">+ Note</span>
+          </div></div>
+      </div></div>`),
+  ar: mockFrame(`
+    <div class="lead-demo" style="border:2px solid var(--red);">
+      <div class="sico" style="background:var(--violet-tint);color:var(--violet);">${svg(IC.chat)}</div>
+      <div style="flex:1;"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><b style="font-size:14px;">يوسف عادل</b>
+        <span class="chip" style="background:var(--red-tint);color:var(--red);">${svg(IC.flame)} عميل مهم</span></div>
+        <div class="msg-bubble" style="border-left-color:var(--red);">طلب حجز — سبا + حلاقة، السبت 3 العصر</div>
+        <div style="font-size:12px;color:var(--red);font-weight:600;margin-top:8px;display:flex;gap:6px;align-items:center;">${svg(IC.warn,'','')} <span>عايز 4 باقات ليه وإخواته</span></div>
+        <div class="spot" style="margin-top:10px;padding:8px;"><div class="spot-tag">أزرار العلامات</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="btn-demo" style="background:var(--red);color:#fff;font-size:11px;padding:5px 9px;">علّمه مهم</span>
+            <span class="btn-demo" style="background:var(--blue);color:#fff;font-size:11px;padding:5px 9px;">بتابع معاه</span>
+            <span class="btn-demo" style="background:var(--green);color:#fff;font-size:11px;padding:5px 9px;">علّمه في حجوزات النهاردة</span>
+            <span class="btn-demo btn-ghost" style="font-size:11px;padding:5px 9px;">+ ملاحظة</span>
+          </div></div>
+      </div></div>`)
+ },
+ content:{
+  en: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">Press <b>Mark hot</b> — the lead turns red and jumps to the top of the list. Press it <b>again</b> to un-mark him if he's no longer a priority.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Press <b>Following up</b> when you\'re actively chatting with a lead and want to check back later — press it again to un-mark. A lead can be <b>both</b> Hot and Following up at once.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">If a WhatsApp lead wants to come in <b>today</b>, press <b>Mark in today\'s bookings</b> — he\'s added straight to Bookings. Don\'t know the exact time yet? Leave it as <b>"Time not yet decided"</b> — you can fill it in later.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Press <b>+ Note</b> to write <b>why</b> he matters, e.g. "wants 4 packages".</div></div>
+    </div>`
+   + tip('Hot leads never sink to the bottom. No matter how many new messages arrive, the hot ones stay on top.'),
+  ar: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">دوس <b>علّمه مهم</b> — العميل المحتمل يبقى أحمر ويطلع فوق القايمة. دوس <b>تاني</b> عشان تشيل العلامة لو مبقاش مهم.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">دوس <b>بتابع معاه</b> لما تكون بتكلمه فعلًا وعايز ترجعله بعدين — دوس تاني عشان تشيل العلامة. العميل ممكن يكون <b>مهم</b> و<b>بتتابعه</b> في نفس الوقت.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">لو عميل واتساب عايز يجي <b>النهاردة</b>، دوس <b>علّمه في حجوزات النهاردة</b> — يتضاف على طول في الحجوزات. مش عارف الوقت بالظبط؟ سيبه <b>"لم يتم تحديد الموعد بعد"</b> — تقدر تحدده بعدين.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">دوس <b>+ ملاحظة</b> عشان تكتب <b>ليه</b> هو مهم، زي "عايز 4 باقات".</div></div>
+    </div>`
+   + tip('العملاء المهمين ميقعدوش تحت خالص. مهما جت رسائل جديدة، المهمين بيفضلوا فوق.', 'ar')
+ }
+});
+
+/* 4b — ADD LEAD MANUALLY (NEW) */
+L.push({mod:'03',tag:{en:'Leads',ar:'العملاء المحتملين'},title:{en:'Adding a lead manually',ar:'إضافة عميل محتمل يدويًا'},
+ lead:{en:'Got a message somewhere the system doesn\'t catch automatically? Log it yourself in a few seconds.',
+  ar:'وصلتك رسالة من مكان النظام مش بيلقطه أوتوماتيك؟ سجّلها بنفسك في ثواني.'},
+ mock:{
+  en: mockFrame(`
+    <div style="max-width:380px;margin:0 auto;">
+      <div style="font-family:var(--disp);font-size:18px;font-weight:700;text-transform:uppercase;margin-bottom:12px;">+ Add lead</div>
+      <div style="font-size:12px;color:var(--ink-soft);margin-bottom:5px;">Name</div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;margin-bottom:10px;">Nour Sameh</div>
+      <div style="font-size:12px;color:var(--ink-soft);margin-bottom:5px;">Phone</div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;margin-bottom:10px;">0102 445 9932</div>
+      <div style="font-size:12px;color:var(--ink-soft);margin-bottom:5px;">Area</div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;margin-bottom:10px;">Nasr City</div>
+      <div style="font-size:12px;color:var(--ink-soft);margin-bottom:5px;">Source</div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;margin-bottom:10px;">WhatsApp ▾</div>
+      <div style="font-size:12px;color:var(--ink-soft);margin-bottom:5px;">Message / note</div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;">"Is there a package for beard + haircut?"</div>
+      <div class="btn-demo btn-blue" style="width:100%;justify-content:center;margin-top:14px;">Save lead</div>
+    </div>`),
+  ar: mockFrame(`
+    <div style="max-width:380px;margin:0 auto;">
+      <div style="font-family:var(--disp);font-size:18px;font-weight:700;margin-bottom:12px;">+ إضافة عميل محتمل</div>
+      <div style="font-size:12px;color:var(--ink-soft);margin-bottom:5px;">الاسم</div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;margin-bottom:10px;">نور سامح</div>
+      <div style="font-size:12px;color:var(--ink-soft);margin-bottom:5px;">رقم التليفون</div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;margin-bottom:10px;">0102 445 9932</div>
+      <div style="font-size:12px;color:var(--ink-soft);margin-bottom:5px;">المنطقة</div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;margin-bottom:10px;">مدينة نصر</div>
+      <div style="font-size:12px;color:var(--ink-soft);margin-bottom:5px;">المصدر</div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;margin-bottom:10px;">واتساب ▾</div>
+      <div style="font-size:12px;color:var(--ink-soft);margin-bottom:5px;">الرسالة / ملاحظة</div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;">"فيه باقة لدقن + حلاقة؟"</div>
+      <div class="btn-demo btn-blue" style="width:100%;justify-content:center;margin-top:14px;">حفظ العميل المحتمل</div>
+    </div>`)
+ },
+ content:{
+  en: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">In Leads, press <b>+ Add lead</b>.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Fill in <b>name</b> and <b>phone</b> (Egyptian mobile only — same rule as everywhere else), then his <b>Area</b> right under them.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Pick where it came from — <b>Source</b>.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Write what they actually said in <b>Message / note</b> — this field is <b>required</b>, so paste or type it in.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Press <b>Save lead</b>. It appears at the top of the Leads list, exactly like an automatically-captured one.</div></div>
+    </div>`
+   + tip('Use this whenever a lead reaches you outside the system — a personal WhatsApp, a walk-by conversation, someone else\'s phone.'),
+  ar: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">في العملاء المحتملين، دوس <b>+ إضافة عميل محتمل</b>.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">اكتب <b>الاسم</b> و<b>رقم التليفون</b> (رقم مصري بس — نفس القاعدة في كل مكان)، وبعدهم <b>المنطقة</b> تحتهم على طول.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">اختار منين وصلك — <b>المصدر</b>.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">اكتب اللي قاله فعلًا في <b>الرسالة / ملاحظة</b> — الحقل ده <b>إجباري</b>، فالصقه أو اكتبه.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">دوس <b>حفظ العميل المحتمل</b>. هيظهر فوق قايمة العملاء المحتملين، بالظبط زي لو كان اتلقط أوتوماتيك.</div></div>
+    </div>`
+   + tip('استخدم ده لما عميل محتمل يوصلك من برة النظام — واتساب شخصي، كلام في الشارع، تليفون حد تاني.', 'ar')
+ }
+});
+
+/* 5 — CHECK IN */
+L.push({mod:'04',tag:{en:'Check-in & Queue',ar:'تسجيل الدخول والطابور'},title:{en:'Checking a customer in',ar:'تسجيل دخول العميل'},
+ lead:{en:'This is the core of your day. A customer walks in — you check them in. Notice what you do NOT enter: prices. Those come later.',
+  ar:'ده أساس شغلك اليومي. العميل يدخل — تسجله. لاحظ حاجة واحدة: مش هتدخل الأسعار دلوقتي. دي بتيجي بعدين.'},
+ mock:{
+  en: mockFrame(`
+    <div style="max-width:440px;margin:0 auto;">
+      <div style="font-family:var(--disp);font-size:20px;font-weight:700;text-transform:uppercase;">Check in a client</div>
+      <div style="font-size:12.5px;color:var(--ink-faint);margin-bottom:16px;">He just walked in — prices come later at checkout.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div><div style="font-size:12px;color:var(--ink-soft);margin-bottom:5px;">Phone</div><div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;">0100 224 7781</div></div>
+        <div><div style="font-size:12px;color:var(--ink-soft);margin-bottom:5px;">Name</div><div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;">Karim Sabry</div></div>
+      </div>
+      <div class="spot" style="margin-bottom:12px;"><div class="spot-tag">New</div><div style="font-size:12px;color:var(--ink-soft);margin-bottom:5px;">Area</div><div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;">Nasr City</div></div>
+      <div class="spot"><div class="spot-tag">Each service → its own person</div>
+        <div style="font-size:12px;color:var(--ink-soft);margin-bottom:8px;">Services he's taking today</div>
+        <div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><span>Haircut — <span style="color:var(--blue);">Low taper fade</span></span><span style="color:var(--ink-faint);">by موسى ▾</span></div>
+        <div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><span>Massage</span><span style="color:var(--ink-faint);">by محمود شعبان ▾</span></div>
+      </div>
+      <div class="btn-demo btn-blue" style="width:100%;justify-content:center;margin-top:14px;">Check in</div>
+    </div>`),
+  ar: mockFrame(`
+    <div style="max-width:440px;margin:0 auto;">
+      <div style="font-family:var(--disp);font-size:20px;font-weight:700;">تسجيل دخول عميل</div>
+      <div style="font-size:12.5px;color:var(--ink-faint);margin-bottom:16px;">دخل دلوقتي — الأسعار بتتكتب بعدين وقت الدفع.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div><div style="font-size:12px;color:var(--ink-soft);margin-bottom:5px;">رقم التليفون</div><div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;">0100 224 7781</div></div>
+        <div><div style="font-size:12px;color:var(--ink-soft);margin-bottom:5px;">الاسم</div><div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;">كريم صبري</div></div>
+      </div>
+      <div class="spot" style="margin-bottom:12px;"><div class="spot-tag">جديد</div><div style="font-size:12px;color:var(--ink-soft);margin-bottom:5px;">المنطقة</div><div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;">مدينة نصر</div></div>
+      <div class="spot"><div class="spot-tag">كل خدمة → شخص مختلف</div>
+        <div style="font-size:12px;color:var(--ink-soft);margin-bottom:8px;">الخدمات اللي هياخدها النهاردة</div>
+        <div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><span>حلاقة — <span style="color:var(--blue);">فيد قصير</span></span><span style="color:var(--ink-faint);">مع موسى ▾</span></div>
+        <div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><span>مساج</span><span style="color:var(--ink-faint);">مع محمود شعبان ▾</span></div>
+      </div>
+      <div class="btn-demo btn-blue" style="width:100%;justify-content:center;margin-top:14px;">تسجيل الدخول</div>
+    </div>`)
+ },
+ content:{
+  en: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">Press <b>Check in</b> (top-right button).</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Type the <b>phone</b> (Egyptian mobile only — a wrong number is blocked). If he\'s a returning client, a banner appears with an <b>Autofill</b> button — press it to fill his name, birthday, and notes automatically. If he already has a <b>booking</b> on file, a separate banner shows it — press <b>Use booking</b> to pull in the service and any <b>deposit</b> he already paid, instead of starting from scratch.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Type his <b>Area</b> (المنطقة) — the field sits right under the name and phone. It is also on the new lead, booking, and edit-client screens, and it is saved on his profile at checkout.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Add each <b>service</b> — and for <b>each one pick who does it</b>. The list only shows staff who actually do that service <b>and are working today</b> (off-day staff don\'t appear).</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Birthday is optional — pick the <b>day and month</b> from the two dropdowns.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Press <b>Check in</b>. He joins the <b>waiting</b> queue — <b>not</b> the chair. A barber takes him with <b>Start</b> when a chair is free.</div></div>
+    </div>`
+   + warn('Do <b>not</b> enter prices here. At check-in you don\'t know the final total yet — he might add a service. Prices are entered at <b>checkout</b>, when he\'s done.'),
+  ar: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">دوس <b>تسجيل دخول</b> (الزرار فوق على اليمين).</div></div>
+      <div class="step"><div class="num"></div><div class="sc">اكتب <b>رقم التليفون</b> (رقم مصري بس — رقم غلط بيتمنع). لو هو عميل قديم، هيظهر بانر فيه زرار <b>تعبئة تلقائية</b> — دوس عليه عشان يملّي الاسم، تاريخ الميلاد، والملاحظات لوحده. لو عنده <b>حجز</b> محفوظ، هيظهر بانر تاني بيوريه — دوس <b>استخدم الحجز</b> عشان تجيب الخدمة وأي <b>عربون</b> دفعه، بدل ما تبدأ من الأول.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">اكتب <b>المنطقة</b> بتاعته — الخانة تحت الاسم والرقم على طول. موجودة كمان في شاشة العميل المحتمل والحجز وتعديل العميل، وبتتحفظ في ملفه وقت الدفع.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">ضيف كل <b>خدمة</b> — و<b>اختار مين هيعملها</b>. القايمة بتوري بس الموظفين اللي بيعملوا الخدمة دي <b>وشغالين النهاردة</b> (اللي إجازته النهاردة مش هيظهر).</div></div>
+      <div class="step"><div class="num"></div><div class="sc">تاريخ الميلاد اختياري — اختار <b>اليوم والشهر</b> من القايمتين.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">دوس <b>تسجيل دخول</b>. هينضم لطابور <b>الانتظار</b> — <b>مش</b> الكرسي. الحلاق بياخده بزرار <b>ابدأ</b> لما يبقى فيه كرسي فاضي.</div></div>
+    </div>`
+   + warn('متدخلش الأسعار هنا. وقت التسجيل مش عارف الإجمالي النهائي لسه — ممكن يضيف خدمة كمان. الأسعار بتتكتب وقت <b>الدفع</b> لما يخلص.', 'ar')
+ }
+});
+
+/* 6 — QUEUE */
+L.push({mod:'04',tag:{en:'Check-in & Queue',ar:'تسجيل الدخول والطابور'},title:{en:'The live queue — "In the shop"',ar:'الطابور الحي — "في المحل"'},
+ lead:{en:'Everyone checked in sits here, in order. You can see who\'s waiting and who\'s in the chair at a glance.',
+  ar:'كل حد سجّل دخوله بيظهر هنا بالترتيب. تقدر تشوف مين واقف ومين قاعد على الكرسي بنظرة واحدة.'},
+ mock:{
+  en: mockFrame(`
+    <div class="queue-demo chair"><div class="qpos chair">${svg(IC.chair)}</div>
+      <div><div style="font-weight:600;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">Ziad Kamal
+        <span class="chip" style="background:var(--green-tint);color:var(--green);">In the chair</span></div>
+        <div style="font-size:13px;color:var(--ink-soft);margin-top:4px;">Haircut, Beard trim · Mostafa</div></div>
+      <div style="display:flex;gap:6px;"><span class="btn-demo btn-blue" style="font-size:12px;">Checkout</span></div></div>
+    <div class="queue-demo"><div class="qpos wait">#1</div>
+      <div><div style="font-weight:600;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">Hassan Mounir
+        <span class="chip" style="background:var(--amber-tint);color:var(--amber);">Waiting</span></div>
+        <div style="font-size:13px;color:var(--ink-soft);margin-top:4px;">Haircut · Sayed Ali</div></div>
+      <div style="display:flex;gap:6px;"><span class="btn-demo btn-blue" style="font-size:12px;">Start</span></div></div>`),
+  ar: mockFrame(`
+    <div class="queue-demo chair"><div class="qpos chair">${svg(IC.chair)}</div>
+      <div><div style="font-weight:600;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">زياد كمال
+        <span class="chip" style="background:var(--green-tint);color:var(--green);">على الكرسي</span></div>
+        <div style="font-size:13px;color:var(--ink-soft);margin-top:4px;">حلاقة، تهذيب دقن · مصطفى</div></div>
+      <div style="display:flex;gap:6px;"><span class="btn-demo btn-blue" style="font-size:12px;">الدفع</span></div></div>
+    <div class="queue-demo"><div class="qpos wait">#1</div>
+      <div><div style="font-weight:600;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">حسن منير
+        <span class="chip" style="background:var(--amber-tint);color:var(--amber);">مستني</span></div>
+        <div style="font-size:13px;color:var(--ink-soft);margin-top:4px;">حلاقة · سيد علي</div></div>
+      <div style="display:flex;gap:6px;"><span class="btn-demo btn-blue" style="font-size:12px;">ابدأ</span></div></div>`)
+ },
+ content:{
+  en: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">Waiting customers are <b>numbered in order</b> — #1 is next.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">When a barber takes someone, press <b>Start</b> — they move to <b>In the chair</b> (green).</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Customer changed his mind and left? Press <b>Remove</b> — no visit is saved.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Needs anything changed mid-visit — an extra service, a different barber, his name, phone, birthday, his notes? Press <b>Edit</b>. It reopens the full check-in screen — everything is editable, name and phone included.</div></div>
+    </div>`
+   + tip('The sidebar shows a badge with how many people are in the shop right now — so you always know without opening the screen.'),
+  ar: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">العملاء الواقفين <b>مرقّمين بالترتيب</b> — رقم #1 هو التالي.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">لما الحلاق ياخد حد، دوس <b>ابدأ</b> — ينتقل لـ<b>على الكرسي</b> (أخضر).</div></div>
+      <div class="step"><div class="num"></div><div class="sc">العميل غيّر رأيه ومشى؟ دوس <b>إزالة</b> — مفيش زيارة هتتحفظ.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">عايز تغيّر أي حاجة في نص الزيارة — خدمة زيادة، تغيّر الحلاق، اسمه، رقمه، عيد ميلاده، ملاحظاته؟ دوس <b>تعديل</b>. بيرجعك لشاشة تسجيل الدخول كاملة — كل حاجة قابلة للتعديل، حتى الاسم والتليفون.</div></div>
+    </div>`
+   + tip('الشريط الجانبي بيوري عدد الناس في المحل دلوقتي — عشان دايمًا تعرف من غير ما تفتح الشاشة.', 'ar')
+ }
+});
+
+/* 7 — CHECKOUT + RATING */
+L.push({mod:'05',tag:{en:'Checkout & Rating',ar:'الدفع والتقييم'},title:{en:'Checkout — where prices are entered',ar:'الدفع — هنا بتتكتب الأسعار'},
+ lead:{en:'He\'s done. Now you close the visit: enter what he paid for each service, and the customer rates his visit.',
+  ar:'خلّص. دلوقتي هتقفل الزيارة: اكتب اللي دفعه لكل خدمة، والعميل بيقيّم زيارته.'},
+ mock:{
+  en: mockFrame(`
+    <div style="max-width:420px;margin:0 auto;">
+      <div style="font-family:var(--disp);font-size:20px;font-weight:700;text-transform:uppercase;">Checkout</div>
+      <div style="font-size:12.5px;color:var(--ink-faint);margin-bottom:16px;">Enter what he paid, then close the visit.</div>
+      <div class="spot"><div class="spot-tag">Enter prices now</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);">
+          <div style="font-weight:600;font-size:14px;">Haircut <span style="color:var(--blue);font-size:12px;">Low taper fade</span></div>
+          <div style="background:var(--bg);border-radius:8px;padding:8px 14px;font-size:14px;">200</div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;">
+          <div style="font-weight:600;font-size:14px;">Beard trim <span style="color:var(--blue);font-size:12px;">Line-up</span></div>
+          <div style="background:var(--bg);border-radius:8px;padding:8px 14px;font-size:14px;">80</div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;background:var(--surface2);border-radius:10px;padding:12px 14px;margin-top:12px;">
+        <span style="font-size:13px;color:var(--ink-soft);font-weight:600;">Total paid</span>
+        <span style="font-family:var(--disp);font-size:22px;font-weight:700;color:var(--blue);">280 EGP</span></div>
+      <div class="spot" style="margin-top:12px;"><div class="spot-tag">How he paid</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="btn-demo btn-blue" style="font-size:12px;">Cash</span>
+          <span class="btn-demo btn-ghost" style="font-size:12px;">Card</span>
+          <span class="btn-demo btn-ghost" style="font-size:12px;">InstaPay</span>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:10px;">
+          <div style="flex:1;"><div style="font-size:11.5px;color:var(--ink-faint);margin-bottom:4px;">Discount (optional)</div><div style="background:var(--bg);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--ink-faint);">0</div></div>
+          <div style="flex:1;"><div style="font-size:11.5px;color:var(--ink-faint);margin-bottom:4px;">Tip (optional)</div><div style="background:var(--bg);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--ink-faint);">0</div></div>
+        </div></div>
+      <div class="btn-demo btn-blue" style="width:100%;justify-content:center;margin-top:14px;">Close visit &amp; save</div>
+    </div>`),
+  ar: mockFrame(`
+    <div style="max-width:420px;margin:0 auto;">
+      <div style="font-family:var(--disp);font-size:20px;font-weight:700;">الدفع</div>
+      <div style="font-size:12.5px;color:var(--ink-faint);margin-bottom:16px;">اكتب اللي دفعه، وبعدين اقفل الزيارة.</div>
+      <div class="spot"><div class="spot-tag">اكتب الأسعار دلوقتي</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);">
+          <div style="font-weight:600;font-size:14px;">حلاقة <span style="color:var(--blue);font-size:12px;">فيد قصير</span></div>
+          <div style="background:var(--bg);border-radius:8px;padding:8px 14px;font-size:14px;">200</div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;">
+          <div style="font-weight:600;font-size:14px;">تهذيب دقن <span style="color:var(--blue);font-size:12px;">لاين أب</span></div>
+          <div style="background:var(--bg);border-radius:8px;padding:8px 14px;font-size:14px;">80</div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;background:var(--surface2);border-radius:10px;padding:12px 14px;margin-top:12px;">
+        <span style="font-size:13px;color:var(--ink-soft);font-weight:600;">الإجمالي المدفوع</span>
+        <span style="font-family:var(--disp);font-size:22px;font-weight:700;color:var(--blue);">280 جنيه</span></div>
+      <div class="spot" style="margin-top:12px;"><div class="spot-tag">طريقة الدفع</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="btn-demo btn-blue" style="font-size:12px;">كاش</span>
+          <span class="btn-demo btn-ghost" style="font-size:12px;">فيزا</span>
+          <span class="btn-demo btn-ghost" style="font-size:12px;">إنستاباي</span>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:10px;">
+          <div style="flex:1;"><div style="font-size:11.5px;color:var(--ink-faint);margin-bottom:4px;">خصم (اختياري)</div><div style="background:var(--bg);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--ink-faint);">0</div></div>
+          <div style="flex:1;"><div style="font-size:11.5px;color:var(--ink-faint);margin-bottom:4px;">بقشيش (اختياري)</div><div style="background:var(--bg);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--ink-faint);">0</div></div>
+        </div></div>
+      <div class="btn-demo btn-blue" style="width:100%;justify-content:center;margin-top:14px;">قفل الزيارة واحفظ</div>
+    </div>`)
+ },
+ content:{
+  en: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">Press <b>Checkout</b> on the customer in the chair.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Type the <b>price of each service</b>. The total adds up automatically.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Pick how he paid — <b>Cash, Card, InstaPay, Vodafone Cash, or Pay Later</b> — and add a <b>discount</b> or <b>tip</b> if there is one.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">If he already paid a <b>deposit</b> when he booked, you\'ll see "<b>Paid in advance: [amount]</b>" with a button to <b>add it to the total</b> — press it so the full amount is recorded correctly.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Choosing <b>Pay Later</b> still closes the visit and credits the barber normally — it just marks the amount as <b>owed</b> until someone marks it paid from his profile.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Hand the tablet to the customer for the <b>rating</b> (next screen).</div></div>
+      <div class="step"><div class="num"></div><div class="sc">The visit closes and lands on his profile.</div></div>
+    </div>`
+   + rule('Checkout is done <b>only from the Cashier tablet</b>. On a First or Second floor tablet, the system shows a message and blocks it — send the customer to the cashier.'),
+  ar: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">دوس <b>الدفع</b> على العميل اللي على الكرسي.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">اكتب <b>سعر كل خدمة</b>. الإجمالي بيتجمع أوتوماتيك.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">اختار طريقة الدفع — <b>كاش، فيزا، إنستاباي، فودافون كاش، أو الدفع لاحقًا</b> — وضيف <b>خصم</b> أو <b>بقشيش</b> لو فيه.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">لو دفع <b>عربون</b> وقت الحجز، هتشوف "<b>دفع مقدمًا: [المبلغ]</b>" مع زرار عشان <b>تضيفه للإجمالي</b> — دوس عليه عشان المبلغ الكامل يتسجل صح.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">اختيار <b>الدفع لاحقًا</b> برضه بيقفل الزيارة ويدّي الحلاق فضله عادي — بس بيعلّم المبلغ إنه <b>مستحق</b> لحد ما حد يعلّمه إنه اتدفع من ملف العميل.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">دي التابلت للعميل عشان <b>يقيّم</b> (الشاشة الجاية).</div></div>
+      <div class="step"><div class="num"></div><div class="sc">الزيارة بتتقفل وتنزل في ملفه.</div></div>
+    </div>`
+   + rule('الدفع بيتعمل <b>من تابلت الكاشير بس</b>. على تابلت الدور الأول أو الثاني، النظام بيظهر رسالة وبيمنع — ابعت العميل للكاشير.', 'ar')
+ }
+});
+
+/* 8 — RATING SCREEN */
+L.push({mod:'05',tag:{en:'Checkout & Rating',ar:'الدفع والتقييم'},title:{en:'The customer rates his visit',ar:'العميل بيقيّم زيارته'},
+ lead:{en:'Before the visit closes, the tablet shows a big star screen. Hand it to the customer — HE chooses, not you.',
+  ar:'قبل ما الزيارة تتقفل، التابلت بيوري شاشة نجوم كبيرة. ديها للعميل — هو اللي يختار، مش انت.'},
+ mock:{
+  en: mockFrame(`
+    <div style="text-align:center;padding:20px 0;">
+      <div style="font-family:var(--disp);font-size:24px;font-weight:700;text-transform:uppercase;margin-bottom:6px;">How was your visit?</div>
+      <div style="font-size:13px;color:var(--ink-soft);margin-bottom:6px;">Tap the stars</div>
+      <div class="stars">${svg(IC.star)}${svg(IC.star)}${svg(IC.star)}${svg(IC.star)}${svg(IC.star)}</div>
+      <div class="spot" style="max-width:340px;margin:14px auto 0;text-align:left;"><div class="spot-tag">Optional note</div>
+        <div style="font-size:12px;color:var(--ink-soft);margin-bottom:6px;">Complaint / note (optional)</div>
+        <div style="background:var(--bg);border-radius:8px;padding:10px;font-size:12.5px;color:var(--ink-faint);">If something was wrong, he can type it here…</div></div>
+    </div>`),
+  ar: mockFrame(`
+    <div style="text-align:center;padding:20px 0;">
+      <div style="font-family:var(--disp);font-size:24px;font-weight:700;margin-bottom:6px;">زيارتك كانت عاملة إزاي؟</div>
+      <div style="font-size:13px;color:var(--ink-soft);margin-bottom:6px;">دوس على النجوم</div>
+      <div class="stars">${svg(IC.star)}${svg(IC.star)}${svg(IC.star)}${svg(IC.star)}${svg(IC.star)}</div>
+      <div class="spot" style="max-width:340px;margin:14px auto 0;text-align:right;"><div class="spot-tag">ملاحظة اختيارية</div>
+        <div style="font-size:12px;color:var(--ink-soft);margin-bottom:6px;">شكوى / ملاحظة (اختياري)</div>
+        <div style="background:var(--bg);border-radius:8px;padding:10px;font-size:12.5px;color:var(--ink-faint);">لو فيه حاجة مش تمام، يقدر يكتبها هنا…</div></div>
+    </div>`)
+ },
+ content:{
+  en: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">Give the tablet to the customer.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">He taps <b>1 to 5 stars</b> for his overall visit — tapping only <b>selects</b> the rating, it doesn\'t submit yet.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">If he wasn\'t happy, he can now type a short <b>note</b> under the stars — optional.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Press <b>Submit</b> to actually close the visit. This order matters — tap the stars <b>first</b>, then write the complaint, <b>then</b> submit, so the note is properly saved.</div></div>
+    </div>`
+   + tip('Keep it natural — "please rate your visit" — and let the customer tap it himself. His honest rating is what makes it useful.'),
+  ar: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">دي التابلت للعميل.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">هو بيدوس من <b>نجمة لخمس نجوم</b> لزيارته كلها — الدوس بس بـ<b>يختار</b> التقييم، مش بيبعته لسه.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">لو مش راضي، دلوقتي يقدر يكتب <b>ملاحظة</b> قصيرة تحت النجوم — ده اختياري.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">دوس <b>إرسال</b> عشان الزيارة تتقفل فعليًا. الترتيب مهم — دوس النجوم <b>الأول</b>، بعدين اكتب الشكوى، <b>وبعدين</b> ابعت، عشان الملاحظة تتحفظ صح.</div></div>
+    </div>`
+   + tip('خليها طبيعية — "من فضلك قيّم زيارتك" — وسيب العميل يدوس بنفسه. تقييمه الصادق هو اللي بيفيدنا.', 'ar')
+ }
+});
+
+/* 10 — BOOKINGS */
+L.push({mod:'06',tag:{en:'Bookings',ar:'الحجوزات'},title:{en:'Bookings & no-shows',ar:'الحجوزات والغياب'},
+ lead:{en:'Someone messages on WhatsApp to book ahead. You add it here. A booking is still just a promise until they actually show up.',
+  ar:'حد بيبعت على واتساب عشان يحجز مقدمًا. تضيفه هنا. الحجز يفضل مجرد وعد لحد ما يجي فعلًا.'},
+ mock:{
+  en: mockFrame(`
+    <div class="queue-demo" style="grid-template-columns:70px 1fr auto;">
+      <div style="text-align:center;background:var(--blue-tint);border-radius:10px;padding:9px 5px;">
+        <div style="font-family:var(--disp);font-size:14px;font-weight:700;color:var(--blue);">25 Jul</div>
+        <div style="font-size:10px;color:var(--blue);font-weight:600;">7:00 PM</div></div>
+      <div><div style="font-weight:600;font-size:15px;">Mahmoud Fathy</div>
+        <div style="font-size:12.5px;color:var(--ink-soft);margin-top:4px;">Haircut + beard trim · 0111 665 3389</div></div>
+      <div style="display:flex;gap:6px;"><span class="btn-demo btn-blue" style="font-size:12px;">Showed up</span><span class="btn-demo btn-ghost" style="font-size:12px;">No-show</span><span style="color:var(--red);">${svg(IC.warn)}</span></div></div>`),
+  ar: mockFrame(`
+    <div class="queue-demo" style="grid-template-columns:70px 1fr auto;">
+      <div style="text-align:center;background:var(--blue-tint);border-radius:10px;padding:9px 5px;">
+        <div style="font-family:var(--disp);font-size:14px;font-weight:700;color:var(--blue);">25 يوليو</div>
+        <div style="font-size:10px;color:var(--blue);font-weight:600;">7:00 م</div></div>
+      <div><div style="font-weight:600;font-size:15px;">محمود فتحي</div>
+        <div style="font-size:12.5px;color:var(--ink-soft);margin-top:4px;">حلاقة + تهذيب دقن · 0111 665 3389</div></div>
+      <div style="display:flex;gap:6px;"><span class="btn-demo btn-blue" style="font-size:12px;">حضر</span><span class="btn-demo btn-ghost" style="font-size:12px;">غاب</span><span style="color:var(--red);">${svg(IC.warn)}</span></div></div>`)
+ },
+ content:{
+  en: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">Press <b>New booking</b>, enter name, phone, and service — or press <b>Mark in today\'s bookings</b> straight from a lead.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Choosing <b>Upcoming</b> now asks for the exact <b>date</b> (pick it from the real calendar popup, no typing) <b>and time</b> — or leave the time as <b>"Time not yet decided"</b> if it\'s not settled yet. Times show in plain <b>AM/PM</b> format.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">If a lead already told you what they want in a note days earlier, you don\'t have to pick a service again — choose <b>"Already noted"</b> in the service field instead. A <b>"See note"</b> chip appears on the booking card so anyone can check what was written, anytime.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">If the customer paid something <b>in advance</b> for an expensive service, enter it in the optional <b>Deposit</b> field — it\'ll show right on the booking, and carries through automatically if he checks in later.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Filter by <b>Today · Upcoming · Past</b>.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">When they arrive, press <b>Showed up</b> — it opens check-in for them.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">If they never come, press <b>No-show</b>. The system remembers it.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Entered one by mistake? Press the <b>trash icon</b> to delete a booking — any staff member can, not just the owner.</div></div>
+    </div>`
+   + tip('If a customer no-showed before, the next time they book you\'ll see a warning — so you can confirm before holding the slot.'),
+  ar: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">دوس <b>حجز جديد</b>، اكتب الاسم، الرقم، والخدمة — أو دوس <b>علّمه في حجوزات النهاردة</b> على طول من عميل محتمل.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">اختيار <b>قادم</b> دلوقتي بيطلب <b>التاريخ</b> (اختاره من الكالندر الحقيقي، من غير كتابة) <b>والوقت</b> — أو سيب الوقت <b>"لم يتم تحديد الموعد بعد"</b> لو لسه مش متأكد. الأوقات بتظهر بصيغة <b>صباحًا/مساءً</b> واضحة.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">لو عميل محتمل قالك اللي عايزه في ملاحظة من كذا يوم، مش لازم تختار خدمة تاني — اختار <b>"مكتوب في الملاحظة"</b> في خانة الخدمة بدل منها. هيظهر شريط <b>"شوف الملاحظة"</b> على الحجز عشان أي حد يقدر يشوف اللي اتكتب، في أي وقت.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">لو العميل دفع حاجة <b>مقدمًا</b> لخدمة غالية، اكتبها في حقل <b>العربون</b> الاختياري — هتظهر على طول في الحجز، وبتتنقل أوتوماتيك لو سجل دخوله بعدين.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">فلتر بـ<b>النهاردة · القادم · السابق</b>.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">لما يوصلوا، دوس <b>حضر</b> — ده بيفتحله تسجيل الدخول على طول.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">لو ما جاش خالص، دوس <b>غاب</b>. النظام بيفتكرها.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">كتبت حجز غلط؟ دوس أيقونة <b>سلة المهملات</b> عشان تمسحه — أي موظف يقدر، مش لازم صاحب المحل.</div></div>
+    </div>`
+   + tip('لو عميل غاب قبل كده، المرة الجاية اللي يحجز فيها هتشوف تحذير — عشان تتأكد قبل ما تحجزله المعاد.', 'ar')
+ }
+});
+
+/* 9 — CLIENTS + RETURNING */
+L.push({mod:'07',tag:{en:'Clients',ar:'العملاء'},title:{en:'Client profiles & returning customers',ar:'ملفات العملاء والعملاء الدائمين'},
+ lead:{en:'Once someone checks out, they have a profile. Everything about them is here — and the system recognises them next time automatically.',
+  ar:'أول ما حد يخلّص زيارته، بيبقى له ملف. كل حاجة عنه موجودة هنا — والنظام بيتعرف عليه أوتوماتيك المرة الجاية.'},
+ mock:{
+  en: mockFrame(`
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px;">
+      <div style="width:48px;height:48px;border-radius:13px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;">KS</div>
+      <div><div style="font-family:var(--disp);font-size:22px;font-weight:700;">Karim Sabry</div>
+        <div style="font-size:13px;color:var(--ink-soft);">0100 224 7781</div></div>
+      <span class="chip" style="background:var(--amber-tint);color:var(--amber);margin-left:auto;">${svg(IC.star)} VIP</span></div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px;">
+      <div style="background:var(--surface);padding:12px;text-align:center;"><div style="font-family:var(--disp);font-size:20px;font-weight:700;color:var(--blue);">5</div><div style="font-size:11px;color:var(--ink-faint);">Visits</div></div>
+      <div style="background:var(--surface);padding:12px;text-align:center;"><div style="font-family:var(--disp);font-size:20px;font-weight:700;color:var(--blue);">12 Jul 2026</div><div style="font-size:11px;color:var(--ink-faint);">Last visit</div></div>
+    </div>
+    <div class="spot"><div class="spot-tag">Auto-recognised</div>
+      <div style="font-size:13.5px;color:var(--ink);">When you check in a returning customer, a banner appears: <b>"Returning client — Karim Sabry, 5 visits, last seen 12 Jul 2026"</b> with an <b>Autofill</b> button.</div></div>`),
+  ar: mockFrame(`
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px;">
+      <div style="width:48px;height:48px;border-radius:13px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;">ك.ص</div>
+      <div><div style="font-family:var(--disp);font-size:22px;font-weight:700;">كريم صبري</div>
+        <div style="font-size:13px;color:var(--ink-soft);">0100 224 7781</div></div>
+      <span class="chip" style="background:var(--amber-tint);color:var(--amber);margin-right:auto;">${svg(IC.star)} VIP</span></div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px;">
+      <div style="background:var(--surface);padding:12px;text-align:center;"><div style="font-family:var(--disp);font-size:20px;font-weight:700;color:var(--blue);">5</div><div style="font-size:11px;color:var(--ink-faint);">زيارات</div></div>
+      <div style="background:var(--surface);padding:12px;text-align:center;"><div style="font-family:var(--disp);font-size:20px;font-weight:700;color:var(--blue);">12 يوليو 2026</div><div style="font-size:11px;color:var(--ink-faint);">آخر زيارة</div></div>
+    </div>
+    <div class="spot"><div class="spot-tag">تعرّف تلقائي</div>
+      <div style="font-size:13.5px;color:var(--ink);">لما تسجل دخول عميل قديم، بيظهر بانر: <b>"عميل قديم — كريم صبري، 5 زيارات، آخر مرة 12 يوليو 2026"</b> مع زرار <b>تعبئة تلقائية</b>.</div></div>`)
+ },
+ content:{
+  en: rule('Every number is saved in one clean local format (starting <b>010 / 011 / 012 / 015</b>) — no more +20. However a number is typed, the system tidies it to the same shape, matches the returning customer to his existing profile, and makes a duplicate <b>physically impossible</b>. You do nothing; it just works.')
+   + `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">Open <b>Clients</b>, tap anyone to see their full history.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">The <b>last visit</b> shows as a real <b>date</b> — not "3 days ago" — so it's always exact.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Every visit shows its <b>star rating</b>, so you can see how happy he\'s been over time.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">The profile shows his <b>visits</b>, <b>notes</b>, and a <b>VIP</b> flag for regulars.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Press <b>Edit</b> on his profile to change his <b>name, phone, birthday, notes, or VIP status</b> — you can do this now, same as the owner.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">If someone still owes money from a <b>Pay Later</b> checkout, an orange <b>"Owes Us"</b> badge shows next to his name, with the amount. Once he pays, open that visit and press <b>Mark as Paid</b> — the badge disappears.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">There\'s a <b>Check in</b> button right on his profile — tap it to check a returning client straight in, with his details filled in for you.</div></div>
+    </div>`
+   + info('Money doesn\'t show here for you — <b>only the owner</b> sees what a client has paid. You still <b>enter</b> the price at checkout; you just can\'t look back at past totals. The "Owes Us" badge is the one exception — everyone sees that, since it needs collecting.'),
+  ar: rule('كل رقم بيتحفظ بشكل محلي نضيف (بيبدأ بـ<b>010 / 011 / 012 / 015</b>) — مفيش +20 تاني. أيًا كان الرقم مكتوب إزاي، النظام بيظبطه لنفس الشكل، بيربط العميل القديم بملفه الموجود، وبيخلي التكرار <b>مستحيل فعليًا</b>. انت مش هتعمل حاجة؛ بيشتغل لوحده.', 'ar')
+   + `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">افتح <b>العملاء</b>، دوس على أي حد عشان تشوف سجله كامل.</div></div>
+      <div class="step"><div class="num"></div><div class="sc"><b>آخر زيارة</b> بتظهر <b>تاريخ حقيقي</b> — مش "من 3 أيام" — عشان تكون دايمًا دقيقة.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">كل زيارة بتوري <b>تقييمها بالنجوم</b>، عشان تشوف مدى رضاه على مر الوقت.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">الملف بيوري <b>زياراته</b>، <b>ملاحظاته</b>، وعلامة <b>VIP</b> للعملاء الدائمين.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">دوس <b>تعديل</b> في ملفه عشان تغيّر <b>اسمه، رقمه، عيد ميلاده، ملاحظاته، أو حالة الـVIP</b> — تقدر تعمل ده دلوقتي، زي صاحب المحل بالظبط.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">لو لسه فاضله فلوس من دفع <b>لاحقًا</b>، هتشوف بادچ برتقالي "<b>يدين لنا</b>" جنب اسمه، فيه المبلغ. لما يدفع، افتح الزيارة دي ودوس <b>تم الدفع</b> — البادچ يختفي.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">فيه زرار <b>تسجيل دخول</b> على طول في ملفه — دوس عليه عشان تسجل دخول عميل قديم على طول، وبياناته متملّية جاهزة.</div></div>
+    </div>`
+   + info('الفلوس مش بتظهرلك هنا — <b>صاحب المحل بس</b> هو اللي يشوف العميل دفع قد إيه. انت لسه <b>بتكتب</b> السعر وقت الدفع؛ بس مش هتقدر تشوف الإجماليات القديمة. بادچ "يدين لنا" هو الاستثناء الوحيد — كل حد بيشوفه، لأنه محتاج تحصيل.', 'ar')
+ }
+});
+
+/* 11 — SEARCH */
+L.push({mod:'08',tag:{en:'Search',ar:'البحث'},title:{en:'Finding anyone, any way',ar:'إيجاد أي حد بأي طريقة'},
+ lead:{en:'The search bar at the top finds a person in every state at once — in the shop, a client, a lead, or a booking.',
+  ar:'شريط البحث فوق بيلاقي أي حد في كل الحالات مرة واحدة — في المحل، عميل، عميل محتمل، أو حجز.'},
+ mock:{
+  en: mockFrame(`
+    <div class="spot" style="margin-bottom:14px;"><div class="spot-tag">Search anything</div>
+      <div style="display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:9px;padding:10px 12px;">
+        <span style="color:var(--ink-faint);">${svg(IC.search)}</span><span style="font-size:14px;color:var(--ink-soft);">7781</span></div></div>
+    <div style="font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--green);margin-bottom:8px;">In the shop now</div>
+    <div class="lead-demo" style="margin-bottom:12px;"><div style="width:36px;height:36px;border-radius:10px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px;">KS</div>
+      <div style="flex:1;"><b style="font-size:13.5px;">Karim Sabry</b><div style="font-size:12px;color:var(--ink-faint);">Haircut · Sayed Ali</div></div>
+      <span class="chip" style="background:var(--green-tint);color:var(--green);">In the chair</span></div>
+    <div style="font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--ink-faint);margin-bottom:8px;">Clients</div>
+    <div class="lead-demo"><div style="width:36px;height:36px;border-radius:10px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px;">KS</div>
+      <div style="flex:1;"><b style="font-size:13.5px;">Karim Sabry</b><div style="font-size:12px;color:var(--ink-faint);">0100 224 7781</div></div></div>`),
+  ar: mockFrame(`
+    <div class="spot" style="margin-bottom:14px;"><div class="spot-tag">دور على أي حاجة</div>
+      <div style="display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:9px;padding:10px 12px;">
+        <span style="color:var(--ink-faint);">${svg(IC.search)}</span><span style="font-size:14px;color:var(--ink-soft);">7781</span></div></div>
+    <div style="font-size:10.5px;font-weight:700;letter-spacing:.8px;color:var(--green);margin-bottom:8px;">في المحل دلوقتي</div>
+    <div class="lead-demo" style="margin-bottom:12px;"><div style="width:36px;height:36px;border-radius:10px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px;">ك.ص</div>
+      <div style="flex:1;"><b style="font-size:13.5px;">كريم صبري</b><div style="font-size:12px;color:var(--ink-faint);">حلاقة · سيد علي</div></div>
+      <span class="chip" style="background:var(--green-tint);color:var(--green);">على الكرسي</span></div>
+    <div style="font-size:10.5px;font-weight:700;letter-spacing:.8px;color:var(--ink-faint);margin-bottom:8px;">العملاء</div>
+    <div class="lead-demo"><div style="width:36px;height:36px;border-radius:10px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px;">ك.ص</div>
+      <div style="flex:1;"><b style="font-size:13.5px;">كريم صبري</b><div style="font-size:12px;color:var(--ink-faint);">0100 224 7781</div></div></div>`)
+ },
+ content:{
+  en: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">Search by <b>name</b>, or by <b>any part of a number</b> — even just the last 4 digits.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Format doesn\'t matter — type it however you like; the system tidies every number to the same local shape.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">It even searches <b>notes and past services</b> — search "allergy" or "taper".</div></div>
+    </div>`
+   + tip('Results are grouped and the person in the shop right now shows first — because that\'s the most urgent.'),
+  ar: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">دور بـ<b>الاسم</b>، أو بـ<b>أي جزء من الرقم</b> — حتى آخر 4 أرقام بس.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">الشكل مش مهم — اكتبه إزاي ما تحب؛ النظام بيظبط كل رقم لنفس الشكل المحلي.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">حتى بيدور في <b>الملاحظات والخدمات القديمة</b> — دور على "حساسية" أو "تيبر".</div></div>
+    </div>`
+   + tip('النتائج بتتجمع والشخص الموجود في المحل دلوقتي بيظهر الأول — لأنه الأهم.', 'ar')
+ }
+});
+
+/* ============ QUIZ (last) ============ */
+L.push({quiz:true,mod:'✓',tag:{en:'Check yourself',ar:'اختبر نفسك'},title:{en:'Quick check',ar:'اختبار سريع'},
+ lead:{en:'Five questions. Get them right and you\'re ready to run the desk.', ar:'خمس أسئلة. جاوب صح وتبقى جاهز تشتغل على الريسبشن.'},
+ questions:[
+  {q:{en:'A customer messages you on WhatsApp asking about prices. What happens in the system?',
+     ar:'عميل بعتلك رسالة على واتساب بيسأل عن الأسعار. إيه اللي بيحصل في النظام؟'},
+   opts:{en:['A client profile is created for them','It becomes a lead — no profile yet','They go straight into the queue'],
+     ar:['بيتعمله ملف عميل','بيبقى عميل محتمل — مفيش ملف لسه','بيدخل الطابور على طول']},
+   correct:1,
+   good:{en:'Exactly. A message is just a lead. A profile is only created when they physically walk in and check out.',
+     ar:'بالظبط. الرسالة مجرد عميل محتمل. الملف بيتعمل بس لما يدخل المحل فعليًا ويخلّص زيارته.'},
+   bad:{en:'Not quite. A message is only a lead — no profile is created until they actually walk in and check out.',
+     ar:'مش كده. الرسالة مجرد عميل محتمل — مفيش ملف بيتعمل لحد ما يدخل فعليًا ويخلّص زيارته.'}},
+  {q:{en:'When do you enter the prices for a visit?', ar:'إمتى بتكتب أسعار الزيارة؟'},
+   opts:{en:['At check-in, when they arrive','At checkout, when they\'re done','You never enter prices'],
+     ar:['وقت تسجيل الدخول، لما يوصل','وقت الدفع، لما يخلّص','معملش أسعار خالص']},
+   correct:1,
+   good:{en:'Right. Prices are entered at checkout, because the total can change while they\'re in the chair.',
+     ar:'صح. الأسعار بتتكتب وقت الدفع، لأن الإجمالي ممكن يتغير وهو قاعد على الكرسي.'},
+   bad:{en:'No — prices are entered at checkout, not check-in. The total can change while they\'re in the chair.',
+     ar:'لأ — الأسعار بتتكتب وقت الدفع، مش وقت تسجيل الدخول. الإجمالي ممكن يتغير وهو قاعد على الكرسي.'}},
+  {q:{en:'A regular is already saved. You check him in and type his number a little differently (extra spaces, or you paste it with +20). What happens?',
+     ar:'عميل دائم محفوظ عندك خلاص. سجلت دخوله وكتبت رقمه شوية مختلف (مسافات زيادة، أو +20). إيه اللي بيحصل؟'},
+   opts:{en:['A second profile is created','The system recognises him — one profile','It shows an error'],
+     ar:['بيتعمله ملف تاني','النظام بيتعرف عليه — ملف واحد بس','بيظهر رسالة خطأ']},
+   correct:1,
+   good:{en:'Correct. Every number is tidied to the same local shape, so a returning customer is matched to his profile — a duplicate is impossible.',
+     ar:'صح. كل رقم بيتظبط لنفس الشكل المحلي، فالعميل القديم بيترابط مع ملفه — التكرار مستحيل.'},
+   bad:{en:'Actually the system tidies every number to the same local shape and recognises him. A duplicate can never be created.',
+     ar:'في الحقيقة النظام بيظبط كل رقم لنفس الشكل ويتعرف عليه. مفيش تكرار ممكن يحصل خالص.'}},
+  {q:{en:'You are on the First floor tablet and a customer is finished. What do you do?',
+     ar:'انت على تابلت الدور الأول والعميل خلّص. تعمل إيه؟'},
+   opts:{en:['Press Checkout yourself','Send him to the Cashier tablet','Ask the owner to unlock it'],
+     ar:['تدوس دفع بنفسك','تبعته لتابلت الكاشير','تطلب من صاحب المحل يفتحها']},
+   correct:1,
+   good:{en:'Right. Checkout is only done from the Cashier tablet — the floors cannot do it.',
+     ar:'صح. الدفع بيتعمل من تابلت الكاشير بس — تابلتات الأدوار مش بتعمله.'},
+   bad:{en:'Not quite. Checkout is only done from the Cashier tablet. Floor tablets are blocked from it.',
+     ar:'مش كده. الدفع بيتعمل من تابلت الكاشير بس. تابلتات الأدوار ممنوعة منه.'}},
+  {q:{en:'What does the red tag next to the Check-in button tell you?',
+     ar:'العلامة الحمرا جنب زرار تسجيل الدخول بتقولك إيه؟'},
+   opts:{en:['Who is logged in','Which tablet (station) this is','That the shop is busy'],
+     ar:['مين داخل بالنظام','ده تابلت (محطة) مين','إن المحل زحمة']},
+   correct:1,
+   good:{en:'Correct. It shows this tablet\'s station, and everything you do is counted under it.',
+     ar:'صح. بتوري محطة التابلت ده، وكل حاجة بتعملها بتتحسب عليها.'},
+   bad:{en:'Not quite. The red tag is this tablet\'s station — First floor, Second floor, or Cashier.',
+     ar:'مش كده. العلامة الحمرا هي محطة التابلت ده — الدور الأول أو الثاني أو الكاشير.'}}
+ ]
+});
+
+/* ============ ENGINE ============ */
+let idx = 0, built = false;
+const stagesEl = document.getElementById('stages');
+
+function buildStage(l, i){
+  const s = document.createElement('section');
+  s.className = 'stage';
+  s.id = 'stage'+i;
+  if(l.quiz){
+    s.innerHTML = `<div class="wrap">
+      <div class="chip-mod"><span class="n">${l.mod}</span> ${l.tag[LANG]}</div>
+      <h2 class="lesson-t">${l.title[LANG]}</h2>
+      <p class="lesson-lead">${l.lead[LANG]}</p>
+      ${l.questions.map((qq,qi)=>`
+        <div class="quiz" data-correct="${qq.correct}" data-qi="${qi}">
+          <div class="q">${qi+1}. ${qq.q[LANG]}</div>
+          ${qq.opts[LANG].map((o,oi)=>`<button class="quiz-opt" onclick="answer(this,${i},${qi},${oi})">${o}</button>`).join('')}
+          <div class="quiz-fb" id="fb-${i}-${qi}"></div>
+        </div>`).join('')}
+    </div>`;
+  } else {
+    const mockHtml = l.mock ? (typeof l.mock==='object' ? l.mock[LANG] : l.mock) : '';
+    s.innerHTML = `<div class="wrap">
+      <div class="chip-mod"><span class="n">${l.mod}</span> ${l.tag[LANG]}</div>
+      <h2 class="lesson-t">${l.title[LANG]}</h2>
+      <p class="lesson-lead">${l.lead[LANG]}</p>
+      ${mockHtml}
+      ${l.content[LANG]}
+    </div>`;
+  }
+  return s;
+}
+
+function renderStaffStages(){
+  L.forEach((l,i)=>stagesEl.appendChild(buildStage(l,i)));
+  built = true;
+}
+renderStaffStages();
+
+function showStage(i){
+  document.querySelectorAll('#stages .stage').forEach(s=>s.classList.remove('on'));
+  document.getElementById('stage'+i).classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+  const total = L.length;
+  document.getElementById('pbar').style.width = ((i+1)/total*100)+'%';
+  document.getElementById('lcount').textContent = (i+1)+' / '+total;
+  document.getElementById('navMid').textContent = L[i].quiz ? (LANG==='ar'?'الاختبار النهائي':'Final check') : ((LANG==='ar'?'الدرس ':'Lesson ')+(i+1));
+  document.getElementById('prevBtn').style.visibility = i===0 ? 'hidden':'visible';
+  const nb = document.getElementById('nextBtn');
+  if(i===total-1){ nb.innerHTML = (LANG==='ar'?'إنهاء ':'Finish ')+svg('<path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'); }
+  else { nb.innerHTML = (LANG==='ar'?'التالي ':'Next ')+svg('<path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'); }
+}
+
+function start(){
+  window._onFinish = false;
+  document.getElementById('cover').style.display='none';
+  document.getElementById('course').style.display='block';
+  idx=0; showStage(0);
+}
+function next(){
+  if(idx < L.length-1){ idx++; showStage(idx); }
+  else { finish(); }
+}
+function prev(){ if(idx>0){ idx--; showStage(idx); } }
+function exitCourse(){
+  window._onFinish = false;
+  document.getElementById('course').style.display='none';
+  document.getElementById('cover').style.display='grid';
+  applyChrome();
+  window.scrollTo(0,0);
+}
+
+function answer(btn, si, qi, oi){
+  const quiz = btn.closest('.quiz');
+  if(quiz.dataset.done) return;
+  const correct = parseInt(quiz.dataset.correct);
+  const q = L[si].questions[qi];
+  const fb = document.getElementById('fb-'+si+'-'+qi);
+  quiz.dataset.done = '1';
+  const opts = quiz.querySelectorAll('.quiz-opt');
+  opts.forEach((o,i)=>{
+    if(i===correct) o.classList.add('correct');
+    if(i===oi && oi!==correct) o.classList.add('wrong');
+    o.style.pointerEvents='none';
+  });
+  if(oi===correct){ fb.className='quiz-fb show good'; fb.textContent='✓ '+q.good[LANG]; }
+  else { fb.className='quiz-fb show bad'; fb.textContent=q.bad[LANG]; }
+}
+
+const RECAP = {
+ en:[['Leads ≠ clients','A message is just a lead. A profile is born when they walk in.'],
+     ['Prices at checkout','Never at check-in. The total can still change.'],
+     ['The queue is live','Waiting → in the chair → checkout → profile.'],
+     ['Numbers just match','Any format finds the same person. No duplicates.'],
+     ['Rating closes it','The customer taps his stars, and can leave a note.'],
+     ['Each service, its person','Pick who does each service at check-in.']],
+ ar:[['العملاء المحتملين مش عملاء','الرسالة مجرد عميل محتمل. الملف بيتولد لما يدخل المحل.'],
+     ['الأسعار وقت الدفع','مش وقت تسجيل الدخول أبدًا. الإجمالي ممكن يتغير لسه.'],
+     ['الطابور حي','انتظار ← على الكرسي ← دفع ← ملف العميل.'],
+     ['الأرقام بتتطابق لوحدها','أي شكل بيلاقي نفس الشخص. مفيش تكرار.'],
+     ['التقييم بيقفل الزيارة','العميل بيدوس نجومه، ويقدر يسيب ملاحظة.'],
+     ['كل خدمة، شخصها','اختار مين هيعمل كل خدمة وقت تسجيل الدخول.']]
+};
+const FINISH_STR = {
+ en:{h2:"You're ready", p:"You've been through the whole system — from logging in to running the queue, taking payment, and reading the shop.",
+     restart:'Restart the training', owner:'Owner training', ownerNote:'Owner training is for the boss only — it asks for the PIN.'},
+ ar:{h2:'إنت جاهز', p:'خلّصت النظام كله — من تسجيل الدخول لتشغيل الطابور، أخد الفلوس، وقراءة حالة المحل.',
+     restart:'أعد التدريب', owner:'تدريب صاحب المحل', ownerNote:'تدريب صاحب المحل ده بس للمالك — بيطلب الرقم السري.'}
+};
+function finish(){
+  document.getElementById('course').style.display='none';
+  const c = document.getElementById('cover');
+  c.style.display='grid';
+  const f = FINISH_STR[LANG];
+  c.innerHTML = `<div class="langtog" style="position:absolute;top:18px;left:18px;" id="finLangTog">
+      <button onclick="setLang('ar')" class="${LANG==='ar'?'on':''}">AR</button><button onclick="setLang('en')" class="${LANG==='en'?'on':''}">EN</button>
+    </div>
+    <div class="cover-in finish">
+    <div class="big">${svg('<path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>')}</div>
+    <h2>${f.h2}</h2>
+    <p>${f.p}</p>
+    <div class="recap">
+      ${RECAP[LANG].map(r=>`<div class="recap-item"><b>${r[0]}</b>${r[1]}</div>`).join('')}
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+      <button class="cta" onclick="location.reload()">
+        ${svg('<path d="M23 4v6h-6M1 20v-6h6M3.5 9a9 9 0 0114.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0020.5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')}
+        ${f.restart}
+      </button>
+      <button class="cta" style="background:var(--violet-tint);color:var(--violet);box-shadow:none;" onclick="ownerGate()">
+        ${svg(IC.lock)} ${f.owner}
+      </button>
+    </div>
+    <p style="font-size:12.5px;color:var(--ink-faint);margin-top:14px;">${f.ownerNote}</p>
+  </div>`;
+  window.scrollTo(0,0);
+  window._onFinish = true;
+}
+
+/* ============ OWNER-ONLY COURSE ============ */
+const O = [];
+
+O.push({mod:'01',tag:{en:'Owner Access',ar:'دخول صاحب المحل'},title:{en:'Getting into Owner mode',ar:'الدخول لوضع صاحب المحل'},
+ lead:{en:'Owner mode is your control tower — locked behind a PIN. Here is how you get in, and how it protects itself.',
+  ar:'وضع صاحب المحل هو برج التحكم بتاعك — مقفول برقم سري. ده إزاي تدخل، وإزاي بيحمي نفسه.'},
+ mock:{
+  en: mockFrame(`
+    <div style="max-width:320px;margin:0 auto;text-align:center;">
+      <div style="width:46px;height:46px;border-radius:13px;background:var(--violet-tint);color:var(--violet);display:grid;place-items:center;margin:0 auto 10px;">${svg(IC.lock)}</div>
+      <div style="font-family:var(--disp);font-size:18px;font-weight:700;text-transform:uppercase;">Owner access</div>
+      <div style="font-size:12.5px;color:var(--ink-faint);margin:4px 0 12px;">Enter the owner PIN</div>
+      <div style="background:var(--bg);border-radius:9px;padding:11px;text-align:center;letter-spacing:6px;font-size:16px;">••••</div>
+    </div>`,'Owner 🔒'),
+  ar: mockFrame(`
+    <div style="max-width:320px;margin:0 auto;text-align:center;">
+      <div style="width:46px;height:46px;border-radius:13px;background:var(--violet-tint);color:var(--violet);display:grid;place-items:center;margin:0 auto 10px;">${svg(IC.lock)}</div>
+      <div style="font-family:var(--disp);font-size:18px;font-weight:700;">دخول صاحب المحل</div>
+      <div style="font-size:12.5px;color:var(--ink-faint);margin:4px 0 12px;">ادخل الرقم السري</div>
+      <div style="background:var(--bg);border-radius:9px;padding:11px;text-align:center;letter-spacing:6px;font-size:16px;">••••</div>
+    </div>`,'صاحب المحل 🔒')
+ },
+ content:{
+  en: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">Press <b>Owner</b> (top-right of the screen).</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Enter your <b>PIN</b>. You land on <b>Oversight</b> — the control tower.</div></div>
+    </div>`
+   + warn('Owner mode <b>locks itself</b> the moment you switch back to Staff, and after a few minutes of no use. You\'ll re-enter the PIN each time — that\'s on purpose, so staff never see your numbers.'),
+  ar: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">دوس <b>صاحب المحل</b> (فوق على اليمين).</div></div>
+      <div class="step"><div class="num"></div><div class="sc">ادخل <b>الرقم السري</b>. هتوصل لـ<b>الإشراف</b> — برج التحكم.</div></div>
+    </div>`
+   + warn('وضع صاحب المحل <b>بيقفل نفسه</b> أول ما ترجع لوضع الموظفين، وبعد كام دقيقة من عدم الاستخدام. هتدخل الرقم السري كل مرة — ده مقصود، عشان الموظفين محدش يشوف أرقامك.', 'ar')
+ }
+});
+
+O.push({mod:'02',tag:{en:'Oversight',ar:'الإشراف'},title:{en:'The Oversight control tower',ar:'برج تحكم الإشراف'},
+ lead:{en:'One screen that answers: how is the whole business doing right now?',
+  ar:'شاشة واحدة بتجاوب على سؤال: المحل ماشي إزاي دلوقتي؟'},
+ mock:{
+  en: mockFrame(`
+    <div class="kpi-row" style="grid-template-columns:1fr 1fr;">
+      <div class="kpi"><div class="ico" style="background:var(--green-tint);color:var(--green);">${svg(IC.star)}</div><div class="v">4.6</div><div class="l">Average overall rating</div></div>
+      <div class="kpi" style="cursor:pointer;border:1px solid var(--blue);"><div class="ico" style="background:var(--blue-tint);color:var(--blue);">${svg(IC.star)}</div><div class="v">3</div><div class="l">Ratings collected today</div></div>
+    </div>`),
+  ar: mockFrame(`
+    <div class="kpi-row" style="grid-template-columns:1fr 1fr;">
+      <div class="kpi"><div class="ico" style="background:var(--green-tint);color:var(--green);">${svg(IC.star)}</div><div class="v">4.6</div><div class="l">متوسط التقييم العام</div></div>
+      <div class="kpi" style="cursor:pointer;border:1px solid var(--blue);"><div class="ico" style="background:var(--blue-tint);color:var(--blue);">${svg(IC.star)}</div><div class="v">3</div><div class="l">تقييمات اليوم</div></div>
+    </div>`)
+ },
+ content:{
+  en: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc"><b>Staff performance</b> — services and revenue for each person, <b>reset every business day</b> (the shop's day runs 9AM to 4AM, so late-night visits still count for that same day, resetting fresh at 4AM).</div></div>
+      <div class="step"><div class="num"></div><div class="sc"><b>Rating board</b> — average stars per staff member.</div></div>
+      <div class="step"><div class="num"></div><div class="sc"><b>Total clients / VIPs</b> is your all-time roster; the <b>Top spenders this month</b> list below it resets every calendar month.</div></div>
+      <div class="step"><div class="num"></div><div class="sc"><b>Ratings collected today</b> and <b>Recent low ratings</b> are tappable — press either to see exactly who rated, the staff member, and the stars.</div></div>
+      <div class="step"><div class="num"></div><div class="sc"><b>Hot leads</b>, <b>follow-ups</b>, and <b>birthdays this week</b> — all in one place.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">A <b>Pay Later</b> checkout doesn\'t count in revenue until it\'s actually marked paid — so today\'s revenue figure always reflects real cash/card in hand, not promises.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Scroll to the very bottom for <b>Download Monthly Report</b> — one tap generates a PDF with the month\'s revenue, visits, ratings, top clients, and staff performance, saved straight to your phone.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Right next to it is <b>Download Daily Report</b> — the same kind of PDF, but for <b>today only</b> (the shop day, 9AM to 4AM).</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Under <b>Tablet reports</b> there is one PDF per station — <b>First floor</b>, <b>Second floor</b>, and <b>Cashier</b>. Each shows what that tablet did this month: check-ins, checkouts, ratings, bookings, leads, and clients served.</div></div>
+    </div>`
+   + info('Money never shows shop-wide here — no revenue totals or payment breakdowns on this screen. The only place you see what a specific client paid is on <b>his own profile</b>.'),
+  ar: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc"><b>أداء الموظفين</b> — الخدمات والإيراد لكل شخص، <b>بيتصفر كل يوم عمل</b> (يوم المحل من 9 الصبح لـ4 بعد نص الليل، فزيارات آخر الليل بتتحسب لنفس اليوم، وبتتصفر الساعة 4).</div></div>
+      <div class="step"><div class="num"></div><div class="sc"><b>لوحة التقييمات</b> — متوسط النجوم لكل موظف.</div></div>
+      <div class="step"><div class="num"></div><div class="sc"><b>إجمالي العملاء / VIP</b> ده كل السجل من الأول؛ قايمة <b>أكتر العملاء صرف الشهر ده</b> تحتها بتتصفر كل شهر.</div></div>
+      <div class="step"><div class="num"></div><div class="sc"><b>التقييمات اليوم</b> و<b>آخر التقييمات المنخفضة</b> قابلين للضغط — دوس على أي واحد عشان تشوف مين قيّم، الموظف، والنجوم بالظبط.</div></div>
+      <div class="step"><div class="num"></div><div class="sc"><b>العملاء المهمين</b>، <b>المتابعات</b>، و<b>أعياد الميلاد الأسبوع ده</b> — كلهم في مكان واحد.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">زيارة <b>الدفع لاحقًا</b> مش بتتحسب في الإيراد لحد ما تتعلّم إنها اتدفعت فعلًا — عشان رقم إيراد النهاردة يفضل يعكس فلوس حقيقية في الإيد، مش وعود.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">انزل لآخر الشاشة عشان <b>تحميل التقرير الشهري</b> — ضغطة واحدة بتعمل PDF فيه إيراد الشهر، الزيارات، التقييمات، أكتر العملاء، وأداء الموظفين، ويتحفظ على طول على موبايلك.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">جنبه على طول <b>تحميل التقرير اليومي</b> — نفس نوع الـ PDF، بس <b>لليوم ده بس</b> (يوم المحل، من 9 الصبح لـ4).</div></div>
+      <div class="step"><div class="num"></div><div class="sc">تحت <b>تقارير التابلتات</b> فيه PDF لكل محطة — <b>الدور الأول</b> و<b>الدور الثاني</b> و<b>الكاشير</b>. كل واحد بيوري التابلت ده عمل إيه الشهر ده: تسجيل دخول، دفع، تقييمات، حجوزات، عملاء محتملين، وعملاء اتخدموا.</div></div>
+    </div>`
+   + info('الفلوس مبتظهرش على مستوى المحل هنا خالص — مفيش إجمالي إيراد ولا تفصيل دفع في الشاشة دي. المكان الوحيد اللي تشوف فيه العميل دفع قد إيه هو <b>ملفه الشخصي</b>.', 'ar')
+ }
+});
+
+O.push({mod:'03',tag:{en:'Performance & Ratings',ar:'الأداء والتقييمات'},title:{en:'Who performed — and who to worry about',ar:'مين شغال كويس — ومين محتاج انتباه'},
+ lead:{en:'Credit is tracked per service, and unhappy customers are flagged loudly so nothing slips past you.',
+  ar:'كل خدمة بتتحسب لصاحبها، والعملاء الغير راضيين بيتعلّموا بشكل واضح عشان محدش يفوتك.'},
+ mock:{
+  en: mockFrame(`
+    <div class="queue-demo" style="grid-template-columns:32px 1fr auto;border-color:var(--red);border-width:2px;">
+      <div style="color:var(--red);">${svg(IC.warn)}</div>
+      <div><div style="font-weight:600;font-size:14px;">Karim Sabry</div>
+        <div style="font-size:12.5px;color:var(--red);margin-top:3px;">"barber was rushing"</div></div>
+      <div style="font-size:14px;color:var(--red);letter-spacing:1px;">★★</div></div>`),
+  ar: mockFrame(`
+    <div class="queue-demo" style="grid-template-columns:32px 1fr auto;border-color:var(--red);border-width:2px;">
+      <div style="color:var(--red);">${svg(IC.warn)}</div>
+      <div><div style="font-weight:600;font-size:14px;">كريم صبري</div>
+        <div style="font-size:12.5px;color:var(--red);margin-top:3px;">"الحلاق كان مستعجل"</div></div>
+      <div style="font-size:14px;color:var(--red);letter-spacing:1px;">★★</div></div>`)
+ },
+ content:{
+  en: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">Each staff member is credited for the <b>services they personally did</b> — a haircut+massage visit splits between the two people. This credit is <b>immediate</b>, even on a Pay Later checkout — a barber isn\'t penalized for a payment that just hasn\'t come in yet.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Stars always show <b>exactly the count given</b> — 2★ shows as two stars, nothing dimmed or greyed out next to it.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Low ratings (<b>1–2★</b>) show <b>loud and red</b>, with the customer\'s complaint, so you can act.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Want one barber\'s full history? Go to <b>Clients</b> and search/filter by his name — you\'ll see every client he\'s served, plus a summary total of his services and revenue at the top.</div></div>
+    </div>`
+   + tip('Check the low ratings regularly — a quick word with the customer or the barber fixes most problems before they leave for good.'),
+  ar: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">كل موظف بياخد الفضل في <b>الخدمات اللي هو شخصيًا عملها</b> — زيارة فيها قصة+مساج بتتقسم بين الاتنين. الفضل ده بيتحسب <b>على طول</b>، حتى لو الدفع كان لاحقًا — الحلاق مش هيتظلم بسبب فلوس لسه ما وصلتش.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">النجوم دايمًا بتظهر <b>بالعدد بالظبط</b> — نجمتين بتظهر نجمتين بس، مفيش حاجة باهتة أو رمادية جنبها.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">التقييمات المنخفضة (<b>1–2 نجمة</b>) بتظهر <b>واضحة وحمرا</b>، مع شكوى العميل، عشان تقدر تتصرف.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">عايز سجل حلاق كامل؟ روح <b>العملاء</b> ودور/فلتر باسمه — هتشوف كل عميل خدمه، وإجمالي خدماته وإيراده فوق.</div></div>
+    </div>`
+   + tip('راجع التقييمات المنخفضة بانتظام — كلمة سريعة مع العميل أو الحلاق بتحل أغلب المشاكل قبل ما يمشي لغير رجعة.', 'ar')
+ }
+});
+
+O.push({mod:'04',tag:{en:'Staff & Services',ar:'الموظفين والخدمات'},title:{en:'Managing staff and services',ar:'إدارة الموظفين والخدمات'},
+ lead:{en:'You control who works, when, and what the shop offers — all from one screen, no code, no help needed.',
+  ar:'انت اللي بتتحكم مين شغال، إمتى، والمحل بيقدم إيه — كله من شاشة واحدة، من غير كود، ومن غير مساعدة حد.'},
+ mock:{
+  en: mockFrame(`
+    <div style="display:flex;gap:8px;border-bottom:1px solid var(--line);margin-bottom:12px;">
+      <div style="padding:8px 14px;font-size:13px;font-weight:600;color:var(--blue);border-bottom:2px solid var(--blue);">Staff</div>
+      <div style="padding:8px 14px;font-size:13px;font-weight:600;color:var(--ink-faint);">Services</div></div>
+    <div style="background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:11px;display:flex;justify-content:space-between;align-items:center;">
+      <div><div style="font-weight:600;direction:rtl;">محمود شعبان</div><div style="font-size:11px;color:var(--ink-faint);direction:rtl;">بشرة · مساج · حمام مغربي</div>
+        <div style="font-size:11px;color:var(--ink-faint);margin-top:3px;">9am–6pm · Off Fri</div></div>
+      <span class="chip" style="background:var(--green-tint);color:var(--green);">${svg(IC.check)} Active</span></div>`),
+  ar: mockFrame(`
+    <div style="display:flex;gap:8px;border-bottom:1px solid var(--line);margin-bottom:12px;">
+      <div style="padding:8px 14px;font-size:13px;font-weight:600;color:var(--blue);border-bottom:2px solid var(--blue);">الموظفين</div>
+      <div style="padding:8px 14px;font-size:13px;font-weight:600;color:var(--ink-faint);">الخدمات</div></div>
+    <div style="background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:11px;display:flex;justify-content:space-between;align-items:center;">
+      <div><div style="font-weight:600;">محمود شعبان</div><div style="font-size:11px;color:var(--ink-faint);">بشرة · مساج · حمام مغربي</div>
+        <div style="font-size:11px;color:var(--ink-faint);margin-top:3px;">9 ص–6 م · إجازة الجمعة</div></div>
+      <span class="chip" style="background:var(--green-tint);color:var(--green);">${svg(IC.check)} شغال</span></div>`)
+ },
+ content:{
+  en: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc"><b>Add</b> a new staff member or service, or <b>rename</b> one — it updates everywhere instantly.</div></div>
+      <div class="step"><div class="num"></div><div class="sc"><b>Assign each staff their services.</b> This is what decides who appears at check-in for each service.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Set each staff member\'s <b>shift hours</b> and their <b>weekly off-day(s)</b>. On a day they\'re off, they automatically disappear from check-in — no manual toggling needed.</div></div>
+      <div class="step"><div class="num"></div><div class="sc"><b>Deactivate</b> someone who left — they drop off check-in but keep their history.</div></div>
+    </div>`
+   + rule('Prefer <b>Deactivate</b> over <b>Delete</b>. Deleting a person or service wipes them completely; deactivating hides them but keeps all their past visits and credit.')
+   + info('Staff can open this tab too and make the same changes — it is no longer owner-only.'),
+  ar: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc"><b>ضيف</b> موظف أو خدمة جديدة، أو <b>غيّر الاسم</b> — بيتحدث في كل حتة على طول.</div></div>
+      <div class="step"><div class="num"></div><div class="sc"><b>حدد خدمات كل موظف.</b> ده اللي بيقرر مين يظهر وقت تسجيل الدخول لكل خدمة.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">حدد <b>ساعات الشيفت</b> و<b>يوم/أيام الإجازة</b> لكل موظف. في يوم إجازته، بيختفي من تسجيل الدخول أوتوماتيك — من غير ما تعمل حاجة يدويًا.</div></div>
+      <div class="step"><div class="num"></div><div class="sc"><b>عطّل</b> حد سايب الشغل — بيختفي من تسجيل الدخول بس سجله يفضل موجود.</div></div>
+    </div>`
+   + rule('فضّل <b>التعطيل</b> على <b>الحذف</b>. حذف شخص أو خدمة بيمسحهم خالص؛ التعطيل بيخفيهم بس بيحافظ على كل زياراتهم وفضلهم.', 'ar')
+   + info('الموظفين يقدروا يفتحوا التاب ده كمان ويعملوا نفس التعديلات — مبقاش لصاحب المحل بس.', 'ar')
+ }
+});
+
+O.push({mod:'05',tag:{en:'Owner Powers',ar:'صلاحيات صاحب المحل'},title:{en:'Fixing things after the fact',ar:'تصليح حاجات بعد ما تحصل'},
+ lead:{en:'Some fixes are yours alone. Others — like deleting a booking — staff can do too, since bookings are entered by hand and mistakes happen.',
+  ar:'بعض التصليحات ليك انت بس. غيرها — زي مسح حجز — الموظفين يقدروا يعملوها كمان، لأن الحجوزات بتتكتب يدوي والغلطات بتحصل.'},
+ content:{
+  en: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc"><b>Edit a price after checkout</b> — open a past visit and correct the amount. Only the owner can do this.</div></div>
+      <div class="step"><div class="num"></div><div class="sc"><b>Editing</b> a client\'s profile (name, phone, birthday, notes, VIP) is now open to <b>staff too</b> — not owner-only anymore. <b>Deleting</b> a visit or a client stays owner-only.</div></div>
+      <div class="step"><div class="num"></div><div class="sc"><b>Deleting a booking</b> is different — both staff and owner can do it, since bookings are manual and typos happen.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Every delete anywhere in the system now asks you to <b>confirm first</b> — nothing is ever removed with a single accidental tap.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Deleting a <b>client</b> also removes all his past visits with him. It works even for a client with a long history — after you confirm.</div></div>
+    </div>`
+   + warn('Deletes are permanent. Double-check before removing a visit or a client — there\'s no undo.'),
+  ar: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc"><b>عدّل سعر بعد الدفع</b> — افتح زيارة قديمة وصحّح المبلغ. صاحب المحل بس اللي يقدر يعمل ده.</div></div>
+      <div class="step"><div class="num"></div><div class="sc"><b>تعديل</b> ملف العميل (الاسم، الرقم، عيد الميلاد، الملاحظات، VIP) بقى متاح <b>للموظفين كمان</b> — مش بس لصاحب المحل. <b>مسح</b> زيارة أو عميل يفضل لصاحب المحل بس.</div></div>
+      <div class="step"><div class="num"></div><div class="sc"><b>مسح حجز</b> مختلف — الموظفين وصاحب المحل الاتنين يقدروا، لأن الحجوزات يدوية والغلطات بتحصل.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">أي مسح في أي مكان في النظام دلوقتي بيطلب منك <b>تأكيد الأول</b> — مفيش حاجة بتتمسح بدوسة غلط واحدة.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">مسح <b>عميل</b> بيمسح معاه كل زياراته القديمة. بيشتغل حتى لو العميل له سجل طويل — بعد ما تأكد.</div></div>
+    </div>`
+   + warn('المسح نهائي. راجع كويس قبل ما تمسح زيارة أو عميل — مفيش تراجع.', 'ar')
+ }
+});
+
+O.push({mod:'06',tag:{en:'Password',ar:'كلمة المرور'},title:{en:'Changing the username and password',ar:'تغيير اسم المستخدم وكلمة المرور'},
+ lead:{en:'You can change both the username AND the password used to log into the whole system, right from owner mode.',
+  ar:'تقدر تغيّر اسم المستخدم وكلمة المرور اللي بيتسجل بيهم الدخول للنظام كله، على طول من وضع صاحب المحل.'},
+ mock:{
+  en: mockFrame(`
+    <div style="max-width:320px;margin:0 auto;">
+      <div style="font-family:var(--disp);font-size:16px;font-weight:700;text-transform:uppercase;margin-bottom:12px;">Change login details</div>
+      <div style="font-size:12px;color:var(--ink-soft);margin-bottom:4px;">Username</div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;margin-bottom:8px;">owner</div>
+      <div style="font-size:12px;color:var(--ink-soft);margin-bottom:4px;">New password</div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;margin-bottom:8px;">••••••</div>
+      <div style="font-size:12px;color:var(--ink-soft);margin-bottom:4px;">Owner PIN</div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;">••••</div>
+      <div class="btn-demo btn-blue" style="width:100%;justify-content:center;margin-top:12px;">Save</div>
+    </div>`),
+  ar: mockFrame(`
+    <div style="max-width:320px;margin:0 auto;">
+      <div style="font-family:var(--disp);font-size:16px;font-weight:700;margin-bottom:12px;">تغيير بيانات الدخول</div>
+      <div style="font-size:12px;color:var(--ink-soft);margin-bottom:4px;">اسم المستخدم</div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;margin-bottom:8px;">owner</div>
+      <div style="font-size:12px;color:var(--ink-soft);margin-bottom:4px;">كلمة المرور الجديدة</div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;margin-bottom:8px;">••••••</div>
+      <div style="font-size:12px;color:var(--ink-soft);margin-bottom:4px;">الرقم السري لصاحب المحل</div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;">••••</div>
+      <div class="btn-demo btn-blue" style="width:100%;justify-content:center;margin-top:12px;">حفظ</div>
+    </div>`)
+ },
+ content:{
+  en: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">In owner mode, open <b>Change login details</b> (Staff & Services screen).</div></div>
+      <div class="step"><div class="num"></div><div class="sc">The current <b>username</b> shows pre-filled — change it if you want, or leave it as-is.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Type a <b>new password</b> if you want one — you don\'t have to change both at once, just fill in whichever you\'re updating.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">Confirm with your <b>PIN</b>, and press <b>Save</b>.</div></div>
+    </div>`
+   + tip('This is the login everyone on the team uses — pick something they can remember, and tell them right away when you change either one.'),
+  ar: `<div class="steps">
+      <div class="step"><div class="num"></div><div class="sc">في وضع صاحب المحل، افتح <b>تغيير بيانات الدخول</b> (شاشة الموظفين والخدمات).</div></div>
+      <div class="step"><div class="num"></div><div class="sc"><b>اسم المستخدم</b> الحالي بيظهر متملّي — غيّره لو عايز، أو سيبه زي ما هو.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">اكتب <b>كلمة مرور جديدة</b> لو عايز — مش لازم تغيّر الاتنين مع بعض، اكتب بس اللي بتحدثه.</div></div>
+      <div class="step"><div class="num"></div><div class="sc">أكّد بالـ<b>الرقم السري</b>، ودوس <b>حفظ</b>.</div></div>
+    </div>`
+   + tip('ده تسجيل الدخول اللي الفريق كله بيستخدمه — اختار حاجة يتفكروها، وقولهم على طول لما تغيّر أي حاجة فيه.', 'ar')
+ }
+});
+
+let oidx = 0, oBuilt = false;
+const ostagesEl = document.getElementById('ostages');
+
+function ownerGate(){
+  window._onFinish = false;
+  document.getElementById('cover').style.display='none';
+  document.getElementById('course').style.display='none';
+  const g=document.getElementById('ogate'); g.style.display='grid';
+  document.getElementById('opin').value='';
+  document.getElementById('opinErr').textContent='';
+  applyChrome();
+  setTimeout(()=>document.getElementById('opin').focus(),60);
+}
+function ogateClose(){ location.reload(); }
+function checkOwnerPin(){
+  if(document.getElementById('opin').value.trim()==='2226'){
+    document.getElementById('ogate').style.display='none';
+    startOwner();
+  } else {
+    document.getElementById('opinErr').textContent=UI[LANG].wrongPin;
+    document.getElementById('opin').value='';
+  }
+}
+function renderOwnerStages(){
+  O.forEach((l,i)=>{ const st=buildStage(l,i); st.id='ostage'+i; ostagesEl.appendChild(st); });
+  oBuilt=true;
+}
+function startOwner(){
+  if(!oBuilt){ renderOwnerStages(); }
+  document.getElementById('ocourse').style.display='block';
+  oidx=0; oShow(0);
+}
+function oShow(i){
+  ostagesEl.querySelectorAll('.stage').forEach(s=>s.classList.remove('on'));
+  document.getElementById('ostage'+i).classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+  const t=O.length;
+  document.getElementById('opbar').style.width=((i+1)/t*100)+'%';
+  document.getElementById('olcount').textContent=(i+1)+' / '+t;
+  document.getElementById('onavMid').textContent=UI[LANG].ownerLesson+' '+(i+1);
+  document.getElementById('oprevBtn').style.visibility = i===0 ? 'hidden':'visible';
+  const nb=document.getElementById('onextBtn');
+  nb.innerHTML = (i===t-1)
+    ? (UI[LANG].doneBtn+' '+svg('<path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'))
+    : (UI[LANG].nextBtn+' '+svg('<path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'));
+}
+function oNext(){ if(oidx<O.length-1){ oidx++; oShow(oidx); } else { oExit(); } }
+function oPrev(){ if(oidx>0){ oidx--; oShow(oidx); } }
+function oExit(){ location.reload(); }
+
+/* ============ INIT ============ */
+applyChrome();
+applyThemeIcons();
+</script>
+</body>
+</html>
