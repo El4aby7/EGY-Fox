@@ -109,12 +109,14 @@ export default function Templates() {
           editing === row.id ? (
             <div key={row.id} className="p-4">{form}</div>
           ) : (
-            <div key={row.id} className="flex items-start justify-between gap-3 px-5 py-3">
+            <div key={row.id} className="flex flex-col gap-3 px-5 py-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="font-semibold" dir="ltr">{row.name}</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="break-all font-semibold" dir="ltr">{row.name}</span>
                   <span className="text-xs text-ink-soft">{row.language}</span>
-                  <Badge tone={row.is_approved ? 'ok' : 'neutral'}>{row.is_approved ? t('approved') : '—'}</Badge>
+                  <span className="whitespace-nowrap">
+                    <Badge tone={row.is_approved ? 'ok' : 'neutral'}>{row.is_approved ? t('approved') : t('notApproved')}</Badge>
+                  </span>
                 </div>
                 <p className="mt-1 whitespace-pre-wrap text-sm text-ink-soft">{row.body}</p>
               </div>
