@@ -118,6 +118,7 @@ async function sendMessenger(m: Claimed, token: string | undefined): Promise<Res
 //   public  → posted under the comment (FB: /{comment}/comments, IG: /{comment}/replies)
 //   private → Meta's single private reply: a DM addressed by comment id (Send API)
 async function sendCommentReply(m: Claimed): Promise<Result> {
+  if (m.platform === 'tiktok') return { status: 'pending' } // TikTok comment replies: connected once API access is granted
   if (m.platform !== 'facebook' && m.platform !== 'instagram') return { status: 'failed', error: 'comments_not_supported' }
   if (!m.comment_id) return { status: 'failed', error: 'comment_id_missing' }
   if (m.comment_id.startsWith('sim-')) return { status: 'pending' } // simulator comment: nothing to send to

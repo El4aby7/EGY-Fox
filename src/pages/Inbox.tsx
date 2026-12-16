@@ -340,6 +340,7 @@ function Thread({ conv, people, categories, onBack, onChanged }: { conv: Convers
     outside_24h_window: 'windowClosed',
     private_reply_used: 'privateReplyUsed',
     private_reply_expired: 'privateReplyExpired',
+    private_reply_unsupported: 'errorGeneric',
   }
 
   const send = async (e: FormEvent) => {
@@ -465,6 +466,7 @@ function Thread({ conv, people, categories, onBack, onChanged }: { conv: Convers
                   <button onClick={() => startReply(m, false)} className="rounded-md bg-cream px-2 py-1 text-xs font-semibold hover:bg-gold-light">
                     {t('replyPublic')}
                   </button>
+                  {conv.client.platform !== 'tiktok' && (
                   <button
                     onClick={() => startReply(m, true)}
                     disabled={privateSent(m.id) || privateExpired(m)}
@@ -473,6 +475,7 @@ function Thread({ conv, people, categories, onBack, onChanged }: { conv: Convers
                   >
                     {t('replyPrivate')}
                   </button>
+                  )}
                 </div>
               )}
             </div>
@@ -510,7 +513,7 @@ function Thread({ conv, people, categories, onBack, onChanged }: { conv: Convers
             <Button type="submit" disabled={busy || !draft.trim()}>{t('send')}</Button>
           </form>
         ) : (
-          <p className="rounded-lg bg-cream px-3 py-2 text-sm text-ink-soft">{t(hasComments && !conv.last_inbound_at ? 'commentOnlyHint' : 'windowClosed')}</p>
+          <p className="rounded-lg bg-cream px-3 py-2 text-sm text-ink-soft">{t(hasComments && !conv.last_inbound_at ? (conv.client.platform === 'tiktok' ? 'commentOnlyHintTikTok' : 'commentOnlyHint') : 'windowClosed')}</p>
         )}
         <div className="mt-1 flex justify-between text-xs text-ink-soft">
           <ErrorText>{error}</ErrorText>
@@ -545,7 +548,7 @@ function SimulateDialog({ onClose }: { onClose: () => void }) {
   const [asComment, setAsComment] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const canComment = platform === 'facebook' || platform === 'instagram'
+  const canComment = platform !== 'whatsapp'
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()

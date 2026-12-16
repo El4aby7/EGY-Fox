@@ -72,10 +72,24 @@ TikTok's direct-message API is **not open to everyone**: it's available to appro
 3. Once access is granted, send one test DM. The CRM stores every TikTok event in `webhook_events`; Claude then confirms the
    message format against that real event (the receiver only accepts an unambiguous sender id + text until then) and builds sending.
 
+### TikTok comments (videos and ads)
+
+The CRM already handles TikTok comment leads (they show as 💬 like Facebook / Instagram comments; the owner can try one
+with the inbox **+** simulator). TikTok only allows **public** replies to comments: there is no private reply.
+Pulling the comments in needs TikTok **API for Business** access (<https://business-api.tiktok.com>):
+
+- **Ad comments:** a TikTok for Business developer app with the *Ad Comments* permissions (read + write comments) authorised
+  on EGY Fox's advertiser account.
+- **Comments on EGY Fox's own videos:** the business account connected to the same app with comment read/manage permissions.
+
+TikTok's public docs don't confirm the exact comment data format or whether comments are pushed by webhook. So, as with TikTok
+DMs, once access is granted Claude connects the fetching and the reply sending against the real responses. Until then,
+replies to TikTok comments wait in the queue.
+
 ## Rules the CRM already enforces
 
 - Replies only within **24 hours** of the client's last message (Meta policy; applied to TikTok too until its exact limit is confirmed).
-- Comments: public replies any time; a **private reply only once per comment, within 7 days** (Meta policy).
+- Comments: public replies any time (Facebook, Instagram, TikTok); Facebook / Instagram only: a **private reply only once per comment, within 7 days** (Meta policy).
   A comment alone doesn't open the 24-hour DM window — the commenter's reply to the private message does.
 - WhatsApp outside 24 hours: only an **approved template**. Mass messages skip anyone who doesn't qualify and report why.
 - Webhooks without a valid platform signature are refused; with no secret set they refuse everything.
