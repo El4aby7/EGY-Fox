@@ -4,6 +4,7 @@ import type { Profile } from '../../lib/types'
 import { isOnlineNow, useNow } from '../../lib/presence'
 import { useAuth } from '../../auth/AuthProvider'
 import { useI18n } from '../../i18n/I18nProvider'
+import type { StringKey } from '../../i18n/strings'
 import { Badge, Button, Card, ErrorText, Input, PageTitle, Spinner, Toggle } from '../../components/ui'
 
 export default function Reps() {
@@ -171,7 +172,14 @@ function AddRepForm({ onDone }: { onDone: () => Promise<void> }) {
       await callFunction('admin-users', { action: 'create', full_name, email, password, receive_when_active: receive })
       await onDone()
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('errorGeneric'))
+      const code = err instanceof Error ? err.message : ''
+      const known: Record<string, StringKey> = {
+        invalid_email: 'invalidEmail',
+        email_domain_invalid: 'emailDomainInvalid',
+        email_taken: 'emailTaken',
+        weak_password: 'passwordMin',
+      }
+      setError(t(known[code] ?? 'errorGeneric'))
     } finally {
       setBusy(false)
     }

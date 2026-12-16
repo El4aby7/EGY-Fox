@@ -15,6 +15,7 @@ export interface Profile {
 export interface Category {
   id: string
   name: string
+  name_ar: string
   color: string
   sort_order: number
   created_at: string
@@ -34,7 +35,7 @@ export interface Client {
   phone: string
   city: string
   customer_type: CustomerType | null
-  interests: Interest[]
+  interests: string[] // Interest ids
   notes: string
   updated_at: string | null
   updated_by: string | null
@@ -75,8 +76,15 @@ export type MessageKind = 'message' | 'comment' | 'public_reply' | 'private_repl
 
 export type CustomerType = 'individual' | 'contractor' | 'designer' | 'shop' | 'other'
 export const CUSTOMER_TYPES: CustomerType[] = ['individual', 'contractor', 'designer', 'shop', 'other']
-export type Interest = 'cornices' | '3d_tiles' | 'panels' | 'other'
-export const INTERESTS: Interest[] = ['cornices', '3d_tiles', 'panels', 'other']
+// "Interested in" options: the owner manages them all; a rep edits/deletes the ones they added.
+export interface Interest {
+  id: string
+  name: string
+  name_ar: string
+  sort_order: number
+  created_by: string | null
+  created_at: string
+}
 
 export interface WhatsAppTemplate {
   id: string

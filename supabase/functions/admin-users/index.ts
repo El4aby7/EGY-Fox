@@ -18,6 +18,21 @@ const json = (body: unknown, status = 200) =>
 
 const BAN_FOREVER = '876000h' // ~100 years; 'none' lifts it
 
+// Before an email is saved: written correctly AND its domain really accepts mail (has MX records),
+// so typos like "gmial.com" or "gmail.con" are caught. No email is sent.
+async function emailProblem(email: string): Promise<string | null> {
+  if (!/^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(email)) return 'invalid_email'
+  const domain = email.split('@')[1]
+  try {
+    const mx = await Deno.resolveDns(domain, 'MX')
+    const real = mx.filter((r) => r.exchange && r.exchange !== '.' && r.exchange !== '')
+    return real.length ? null : 'email_domain_invalid'
+  } catch (e) {
+    // "No such domain / no MX" means it can't receive mail; a DNS hiccup shouldn't block the owner.
+    return e instanceof Deno.errors.NotFound ? 'email_domain_invalid' : null
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
@@ -53,7 +68,8 @@ Deno.serve(async (req) => {
       const email = String(body.email ?? '').trim().toLowerCase()
       const password = String(body.password ?? '')
       const full_name = String(body.full_name ?? '').trim()
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: 'invalid_email' }, 400)
+      const emailErr = await emailProblem(email)
+      if (emailErr) return json({ error: emailErr }, 400)
       if (password.length < 8) return json({ error: 'weak_password' }, 400)
       if (!full_name) return json({ error: 'name_required' }, 400)
 
@@ -68,7 +84,7 @@ Deno.serve(async (req) => {
           receive_when_active: Boolean(body.receive_when_active),
         },
       })
-      if (error) return json({ error: error.message }, 400)
+      if (error) return json({ error: /already/i.test(error.message) ? 'email_taken' : error.message }, 400)
 
       // Auth writes app_metadata after the row insert, so the profile trigger can't see
       // created_by_admin yet. Activate the profile explicitly here.
@@ -134,7 +150,10 @@ async function updateSelf(
   const changingPassword = new_password !== undefined && new_password !== ''
 
   if (full_name !== undefined && !full_name) return json({ error: 'name_required' }, 400)
-  if (changingEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email!)) return json({ error: 'invalid_email' }, 400)
+  if (changingEmail) {
+    const emailErr = await emailProblem(email!)
+    if (emailErr) return json({ error: emailErr }, 400)
+  }
   if (changingPassword && new_password!.length < 8) return json({ error: 'weak_password' }, 400)
 
   if (changingEmail || changingPassword) {

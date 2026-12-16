@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { localName } from '../lib/names'
 import { supabase } from '../lib/supabase'
 import { PLATFORMS, type Client, type Platform, type Profile } from '../lib/types'
 import { useCategories } from '../lib/useCategories'
@@ -82,7 +83,7 @@ export default function Clients() {
           <option value="all">{t('allCategories')}</option>
           <option value="none">{t('noCategory')}</option>
           {categories.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
+            <option key={c.id} value={c.id}>{localName(c, lang)}</option>
           ))}
         </select>
         <select value={platform} onChange={(e) => setPlatform(e.target.value as 'all' | Platform)} className={select}>

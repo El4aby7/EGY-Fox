@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { kickDelivery, supabase } from '../lib/supabase'
+import { localName } from '../lib/names'
 import type { StringKey } from '../i18n/strings'
 import { useSearchParams } from 'react-router-dom'
-import { PLATFORMS, type Category, type Conversation, type Message, type Platform, type Profile } from '../lib/types'
+import { PLATFORMS, type Category, type Conversation, type Message, type Platform, type Profile, type WhatsAppTemplate } from '../lib/types'
 import { useCategories } from '../lib/useCategories'
 import { PlatformTag, platformStyle } from '../components/PlatformTag'
 import ClientProfile, { CategoryChip } from '../components/ClientProfile'
@@ -28,7 +29,7 @@ function useTimeFormat() {
 
 export default function Inbox() {
   const { profile, isOwner } = useAuth()
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const fmt = useTimeFormat()
   const [status, setStatus] = useState<'open' | 'closed'>('open')
   const [repFilter, setRepFilter] = useState<string>('all') // owner: 'all' | 'waiting' | rep id
@@ -176,7 +177,7 @@ export default function Inbox() {
             <option value="all">{t('allCategories')}</option>
             <option value="none">{t('noCategory')}</option>
             {categories.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
+              <option key={c.id} value={c.id}>{localName(c, lang)}</option>
             ))}
           </select>
           {isOwner && (
@@ -294,6 +295,18 @@ function Thread({ conv, people, categories, onBack, onChanged }: { conv: Convers
   const draftBox = useRef<HTMLTextAreaElement>(null)
   const bottom = useRef<HTMLDivElement>(null)
   const isMine = conv.assigned_rep_id === profile?.id
+  // WhatsApp after the 24 hours: an approved template can still be sent from here.
+  const [templates, setTemplates] = useState<WhatsAppTemplate[]>([])
+  const [templateId, setTemplateId] = useState('')
+  useEffect(() => {
+    if (conv.client.platform !== 'whatsapp') return
+    supabase
+      .from('whatsapp_templates')
+      .select('*')
+      .eq('is_approved', true)
+      .order('name')
+      .then(({ data }) => setTemplates((data as WhatsAppTemplate[]) ?? []))
+  }, [conv.client.platform])
 
   useEffect(() => {
     let alive = true
@@ -338,6 +351,21 @@ function Thread({ conv, people, categories, onBack, onChanged }: { conv: Convers
   const privateSent = (commentId: string) =>
     !!messages?.some((m) => m.reply_to === commentId && m.kind === 'private_reply' && m.delivery !== 'failed')
   const privateExpired = (m: Message) => Date.now() - new Date(m.created_at).getTime() > 7 * 24 * 3_600_000
+
+  const anyPrivateSent = !!messages?.some((m) => m.kind === 'private_reply' && m.delivery !== 'failed')
+  const chosenTemplate = templates.find((x) => x.id === templateId)
+
+  const sendTemplate = async () => {
+    if (!templateId) return
+    setBusy(true)
+    setError('')
+    const { error } = await supabase.rpc('send_template', { p_conv: conv.id, p_template: templateId })
+    setBusy(false)
+    if (error) return setError(t('errorGeneric'))
+    setTemplateId('')
+    kickDelivery()
+    onChanged()
+  }
 
   const startReply = (m: Message, isPrivate: boolean) => {
     setReplyTo({ id: m.id, private: isPrivate, body: m.body })
@@ -521,8 +549,49 @@ function Thread({ conv, people, categories, onBack, onChanged }: { conv: Convers
             />
             <Button type="submit" disabled={busy || !draft.trim()}>{t('send')}</Button>
           </form>
+        ) : conv.client.platform === 'whatsapp' ? (
+          <div className="space-y-2">
+            <p className="rounded-lg bg-cream px-3 py-2 text-sm text-ink-soft">{t('windowClosedWhatsApp')}</p>
+            {templates.length === 0 ? (
+              <p className="text-xs text-ink-soft">{t('noApprovedTemplates')}</p>
+            ) : (
+              <>
+                <div className="flex items-end gap-2">
+                  <label className="block min-w-0 flex-1 text-sm">
+                    <span className="mb-1 block font-medium text-ink-soft">{t('sendTemplate')}</span>
+                    <select
+                      value={templateId}
+                      onChange={(e) => setTemplateId(e.target.value)}
+                      className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-gold"
+                    >
+                      <option value="">{t('chooseTemplate')}</option>
+                      {templates.map((x) => (
+                        <option key={x.id} value={x.id}>{x.name}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <Button type="button" disabled={busy || !templateId} onClick={() => void sendTemplate()}>{t('send')}</Button>
+                </div>
+                {chosenTemplate && (
+                  <p className="whitespace-pre-wrap rounded-lg border border-line px-3 py-2 text-sm text-ink-soft">
+                    {chosenTemplate.body.replace('{{1}}', conv.client.name || '')}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
         ) : (
-          <p className="rounded-lg bg-cream px-3 py-2 text-sm text-ink-soft">{t(hasComments && !conv.last_inbound_at ? (conv.client.platform === 'tiktok' ? 'commentOnlyHintTikTok' : 'commentOnlyHint') : 'windowClosed')}</p>
+          <p className="rounded-lg bg-cream px-3 py-2 text-sm text-ink-soft">
+            {t(
+              hasComments && !conv.last_inbound_at
+                ? conv.client.platform === 'tiktok'
+                  ? 'commentOnlyHintTikTok'
+                  : anyPrivateSent
+                    ? 'privateSentHint'
+                    : 'commentOnlyHint'
+                : 'windowClosed',
+            )}
+          </p>
         )}
         <div className="mt-1 flex justify-between text-xs text-ink-soft">
           <ErrorText>{error}</ErrorText>

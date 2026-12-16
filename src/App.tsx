@@ -12,6 +12,7 @@ import Inbox from './pages/Inbox'
 import Account from './pages/Account'
 import Reps from './pages/settings/Reps'
 import Categories from './pages/settings/Categories'
+import Interests from './pages/settings/Interests'
 import Templates from './pages/settings/Templates'
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -64,6 +65,7 @@ export default function App() {
           <Route path="/account" element={<Account />} />
           <Route path="/settings/templates" element={<RequireOwner><Templates /></RequireOwner>} />
           <Route path="/settings/categories" element={<RequireOwner><Categories /></RequireOwner>} />
+          <Route path="/settings/interests" element={<Interests />} />
         </Route>
         <Route path="*" element={<Navigate to="/inbox" replace />} />
       </Routes>

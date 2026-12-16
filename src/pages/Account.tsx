@@ -9,6 +9,7 @@ const errorKeys: Record<string, StringKey> = {
   wrong_password: 'wrongPassword',
   email_taken: 'emailTaken',
   invalid_email: 'invalidEmail',
+  email_domain_invalid: 'emailDomainInvalid',
   weak_password: 'passwordMin',
 }
 

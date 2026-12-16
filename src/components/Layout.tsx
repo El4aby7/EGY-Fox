@@ -13,6 +13,7 @@ const icons = {
   reps: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20a8 8 0 0 1 16 0',
   categories: 'M3 7h18M3 12h18M3 17h12',
   templates: 'M4 5h16v11H8l-4 4V5ZM8 9h8M8 12h5',
+  interests: 'M12 20s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 10c0 5.65-7 10-7 10Z',
   account: 'M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5.5 19.5a7 7 0 0 1 13 0M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z',
 }
 
@@ -23,6 +24,7 @@ const nav: NavItem[] = [
   { to: '/clients', label: 'clients', icon: 'clients' },
   { to: '/overview', label: 'overview', icon: 'overview' },
   { to: '/account', label: 'myAccount', icon: 'account' },
+  { to: '/settings/interests', label: 'interestsPage', icon: 'interests' },
   { to: '/settings/reps', label: 'reps', icon: 'reps', ownerOnly: true },
   { to: '/settings/categories', label: 'categories', icon: 'categories', ownerOnly: true },
   { to: '/settings/templates', label: 'templates', icon: 'templates', ownerOnly: true },
