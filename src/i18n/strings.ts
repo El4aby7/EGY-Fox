@@ -69,6 +69,10 @@ const ar = {
   hideList: 'إخفاء القائمة',
   goToInbox: 'فتح صندوق الرسائل',
   noNewLeads: 'لا يوجد عملاء جدد اليوم',
+  tapRepHint: 'اضغط على أي مندوب لعرض محادثاته المفتوحة',
+  openShort: 'مفتوحة',
+  noOpenChats: 'لا توجد محادثات مفتوحة',
+  viewInInbox: 'عرض في صندوق الرسائل',
   // inbox
   noChats: 'لا توجد محادثات',
   selectChat: 'اختر محادثة لعرضها',
@@ -252,6 +256,10 @@ const en: Strings = {
   hideList: 'Hide list',
   goToInbox: 'Go to inbox',
   noNewLeads: 'No new leads yet today',
+  tapRepHint: 'Tap a rep to see their open chats',
+  openShort: 'open',
+  noOpenChats: 'No open chats',
+  viewInInbox: 'View in inbox',
   // inbox
   noChats: 'No chats',
   selectChat: 'Pick a chat to open it',

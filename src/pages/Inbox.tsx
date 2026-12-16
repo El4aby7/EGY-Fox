@@ -49,6 +49,15 @@ export default function Inbox() {
   const categories = useCategories()
   const [params, setParams] = useSearchParams()
 
+  // Deep link from the Overview (owner): #/inbox?rep=<rep id | 'waiting'> → open chats of that rep.
+  useEffect(() => {
+    const rep = params.get('rep')
+    if (!rep || !isOwner) return
+    setStatus('open')
+    setRepFilter(rep)
+    setParams({}, { replace: true })
+  }, [params, setParams, isOwner])
+
   // Deep link from the Clients page: #/inbox?chat=<conversation id>
   useEffect(() => {
     const id = params.get('chat')
