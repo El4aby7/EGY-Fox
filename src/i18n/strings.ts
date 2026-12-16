@@ -65,6 +65,10 @@ const ar = {
   newLeadsToday: 'عملاء جدد اليوم',
   openChats: 'محادثات مفتوحة',
   repStatus: 'حالة المندوبين',
+  tapToView: 'اضغط للعرض',
+  hideList: 'إخفاء القائمة',
+  goToInbox: 'فتح صندوق الرسائل',
+  noNewLeads: 'لا يوجد عملاء جدد اليوم',
   // inbox
   noChats: 'لا توجد محادثات',
   selectChat: 'اختر محادثة لعرضها',
@@ -244,6 +248,10 @@ const en: Strings = {
   newLeadsToday: 'New leads today',
   openChats: 'Open chats',
   repStatus: 'Rep status',
+  tapToView: 'Tap to view',
+  hideList: 'Hide list',
+  goToInbox: 'Go to inbox',
+  noNewLeads: 'No new leads yet today',
   // inbox
   noChats: 'No chats',
   selectChat: 'Pick a chat to open it',

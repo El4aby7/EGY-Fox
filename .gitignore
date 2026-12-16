@@ -12,3 +12,8 @@ supabase/.temp
 
 # QA reports
 .gstack/
+
+# Local-only training material (never pushed)
+EGY_Fox_CRM_Training_Academy.html
+Tutorial example/
+training/
